@@ -1,3 +1,13 @@
+## [0.47] — 2026-11-21
+
+### Added
+
+- **Satisfactory: API token can be entered in the panel.** Without a token the server answers
+  `QueryServerState` and `RunCommand` with `insufficient_scope`, which left the player list empty
+  and commands without effect. The field did not exist. Create the token in game (Server Manager
+  -> Console -> `server.GenerateAPIToken`) and paste it into "API-Token"; it is stored in the
+  instance.
+
 ## [0.46] — 2026-11-21
 
 ### Fixed

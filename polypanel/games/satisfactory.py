@@ -78,6 +78,9 @@ class SatisfactoryProfile(GameProfile):
         ("query_port", "Query-Port", "UDP, Serverabfrage", "int"),
         ("beacon_port", "Beacon-Port", "UDP, fuer die Serverliste", "int"),
         ("rcon_password", "Server-Passwort", "leer = kein Passwort", "password"),
+        ("api_token", "API-Token", "fuer Spielerliste/Befehle: im Spiel Server Manager -> Konsole "
+                       "-> server.GenerateAPIToken; ohne Token liefert der Server insufficient_scope",
+         "password"),
     )
 
     # ---------------------------------------------------------------- Pfade

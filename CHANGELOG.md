@@ -1,3 +1,13 @@
+## [0.47] — 2026-11-21
+
+### Neu
+
+- **Satisfactory: API-Token im Panel eintragbar.** Ohne Token antwortet der Server auf
+  `QueryServerState` und `RunCommand` mit `insufficient_scope` - im Panel blieb die Spielerliste
+  deshalb leer und Befehle liefen ins Leere. Das Feld gab es bisher gar nicht. Token im Spiel
+  erzeugen (Server Manager -> Konsole -> `server.GenerateAPIToken`) und im Panel unter
+  „API-Token" eintragen; er landet in der Instanz, nicht in einer Weltdatei.
+
 ## [0.46] — 2026-11-21
 
 ### Behoben
