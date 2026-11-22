@@ -260,7 +260,6 @@ align-items:center;justify-content:center;font-size:11.5px;letter-spacing:.04em;
 padding-bottom:1px;transition:color .12s,border-color .12s}
 .sitefoot a:hover{color:#e6fff5;border-color:var(--acc)}
 /* Satisfactory hat keine Spielerliste ueber die API - Abschnitt ausblenden, Log bleibt */
-body[data-game="satisfactory"] #secPlayers{display:none}
 .lic{padding:24px}
 .lictext{margin:0;white-space:pre-wrap;max-height:none;font-size:12px;line-height:1.65;color:#b9d6cc}
 .lichead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 12px}
@@ -1679,14 +1678,18 @@ async function refresh(){
     const pl=JSON.parse(await api('/api/players'));
     window.PNAMES={}; pl.forEach(function(x){ window.PNAMES[x.steamid]=x.name; });
     loadBans();
-    document.getElementById('players').innerHTML=pl.length?pl.map(p=>
-      `<div class="p"><span><b>${p.name}</b><br><small>${p.steamid}</small></span>
-       <span class="row">
+    document.getElementById('players').innerHTML=pl.length?pl.map(p=>{
+      // Ohne Spieler-ID (Satisfactory nennt nur Namen) keine Aktionen anbieten:
+      // kick/ban brauchen dort andere Befehle als RCON sie kennt.
+      const knoepfe = !p.steamid ? '' :
+       `<span class="row">
          <button onclick="pa('${p.steamid}','kick')">${L['inst.kick']}</button>
          <button class="danger" onclick="pa('${p.steamid}','ban')">${L['inst.ban']}</button>
          ${NO_WHITELIST?'':`<button onclick="pa('${p.steamid}','whitelist')">${L['inst.whitelist']}</button>`}
          <button onclick="give('${p.steamid}')">${L['inst.item']}</button>
-       </span></div>`).join('')
+       </span>`;
+      return `<div class="p"><span><b>${p.name}</b>${p.steamid?'<br><small>'+p.steamid+'</small>':''}</span>${knoepfe}</div>`;
+    }).join('')
       :'<span style="color:var(--dim)">– '+L['inst.no_players']+' –</span>';
   }catch(e){}
 }

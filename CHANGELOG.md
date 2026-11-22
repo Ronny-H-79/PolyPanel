@@ -1,3 +1,14 @@
+## [0.50] — 2026-11-21
+
+### Behoben
+
+- **Satisfactory: Spieler-Bereich war im Panel ausgeblendet.** Eine alte CSS-Regel
+  (`body[data-game="satisfactory"] #secPlayers{display:none}`) versteckte die Spielerliste
+  vollstaendig - die Daten kamen an, waren aber nie zu sehen. Die Regel ist entfernt.
+- **Spielerliste: keine wirkungslosen Knoepfe mehr.** Bei Spielern ohne ID (Satisfactory nennt
+  nur Namen) wurden Kick/Ban/Whitelist/Item-Knoepfe mit leerem Wert angezeigt; sie erscheinen nur
+  noch, wenn eine ID vorliegt.
+
 ## [0.49] — 2026-11-21
 
 ### Behoben

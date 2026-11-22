@@ -1,3 +1,14 @@
+## [0.50] — 2026-11-21
+
+### Fixed
+
+- **Satisfactory: player section was hidden in the panel.** An old CSS rule
+  (`body[data-game="satisfactory"] #secPlayers{display:none}`) hid the player list entirely - the
+  data arrived but was never visible. The rule is gone.
+- **Player list: no more dead buttons.** For players without an ID (Satisfactory reports names
+  only) the kick/ban/whitelist/item buttons were rendered with an empty value; they now appear
+  only when an ID exists.
+
 ## [0.49] — 2026-11-21
 
 ### Fixed
