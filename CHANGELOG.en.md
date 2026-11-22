@@ -1,3 +1,14 @@
+## [0.49] — 2026-11-21
+
+### Fixed
+
+- **Satisfactory: player names now come from the server log.** Since game version 1.2,
+  `QueryServerState` no longer returns `playerStates` - the API only reports
+  `numConnectedPlayers`. The panel therefore reads names from the running server's log
+  (`LogNet: Join succeeded: <Name>`, on leaving `UNetConnection::Close ... Name: <Name>`) and
+  starts at the boot marker of the latest run so old sessions are not counted. Older server
+  versions exposing `playerStates` still use the API directly.
+
 ## [0.48] — 2026-11-21
 
 ### Fixed

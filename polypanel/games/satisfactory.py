@@ -165,19 +165,66 @@ class SatisfactoryProfile(GameProfile):
         except ControlError:
             return False
 
+    # Ab 1.2 liefert `QueryServerState` keine `playerStates` mehr (Datenschutz) - dann bleiben
+    # nur die Zeilen im Serverlog: "LogNet: Join succeeded: <Name>" und beim Gehen
+    # "UNetConnection::Close: ... Name: <Name>, ...".
+    _LOG_JOIN = re.compile(r"LogNet: Join succeeded: (.+?)\s*$")
+    _LOG_CLOSE = re.compile(r"UNetConnection::Close.*?Name: ([^,\]]+)")
+    # Startmarke eines Serverlaufs (die Logdatei waechst ueber Neustarts hinweg weiter)
+    _LOG_START = re.compile(r"LogNetVersion: Set ProjectVersion to \+\+FactoryGame")
+
     def players(self, inst) -> list[str] | None:
-        """Satisfactory kennt kein ListPlayers - Spieler kommen aus QueryServerState."""
+        """Spielerliste: erst API, sonst Serverlog.
+
+        Satisfactory 1.2 entfernte `playerStates` aus `QueryServerState`; die API meldet nur noch
+        `numConnectedPlayers`. Namen stehen dann ausschliesslich im Log des laufenden Servers.
+        """
+        namen = self._api_players(inst)
+        if namen is not None:
+            return namen
+        return self._log_players(inst)
+
+    def _api_players(self, inst) -> list[str] | None:
+        """Namen aus der API - `None`, wenn diese Serverversion sie nicht mehr liefert."""
         try:
             with self.control(inst, timeout=10) as api:
                 data = api._post("QueryServerState")
         except Exception:                       # noqa: BLE001 - Status darf nicht scheitern
-            # ohne API-Token liefert der Server 403 "insufficient_scope" - kein Fehler
             return []
         try:
             states = data["serverGameState"]["playerStates"]
         except (KeyError, TypeError):
-            return []
+            return None
         return [p.get("playerName", "?") for p in states if isinstance(p, dict)]
+
+    def _log_players(self, inst) -> list[str]:
+        """Spieler aus Join-/Close-Zeilen des laufenden Serverlaufs."""
+        pfad = self.log_path(inst)
+        try:
+            with open(pfad, encoding="utf-8", errors="replace") as fh:
+                zeilen = fh.readlines()
+        except OSError:
+            return []
+        start = 0
+        for idx, zeile in enumerate(zeilen):
+            if self._LOG_START.search(zeile):
+                start = idx
+        anwesend: list[str] = []
+        for zeile in zeilen[start:]:
+            treffer = self._LOG_JOIN.search(zeile)
+            if treffer:
+                name = treffer.group(1).strip()
+                if name and name not in anwesend:
+                    anwesend.append(name)
+                continue
+            treffer = self._LOG_CLOSE.search(zeile)
+            if treffer:
+                name = treffer.group(1).strip()
+                if name in anwesend:
+                    anwesend.remove(name)
+                elif anwesend:
+                    anwesend.pop()          # ohne Namen: letzter Beitritt geht
+        return anwesend
 
 
     # ------------------------------------------------------------ Mods (ficsit.app)
