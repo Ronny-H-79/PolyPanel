@@ -1,3 +1,17 @@
+## [0.46] — 2026-11-21
+
+### Behoben
+
+- **Satisfactory: Server-Passwort laesst sich jetzt wirklich aendern und entfernen.** Das Profil
+  schrieb `ServerPassword` nur, wenn ein Wert gesetzt war - beim Leeren blieb der alte Wert in der
+  `GameUserSettings.ini` stehen, der Server fragte weiter danach. Jetzt wird der Eintrag immer
+  geschrieben (leer = kein Passwort).
+- **Einstellungen: geleerte Felder werden gesendet.** Das Formular schickte nur nicht-leere Werte;
+  dadurch liess sich kein Passwort entfernen (Meldung „keine Aenderungen"). Leere Werte gehen jetzt
+  mit, wenn vorher etwas drinstand - unveraenderte leere Felder bleiben ausgespart.
+- **Einstellungen: Passwortfelder werden als Passwortfelder angezeigt** (vorher Klartext-Textfeld
+  mit sichtbarem Passwort).
+
 ## [0.45] — 2026-11-21
 
 ### Behoben

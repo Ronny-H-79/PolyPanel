@@ -1,3 +1,17 @@
+## [0.46] — 2026-11-21
+
+### Fixed
+
+- **Satisfactory: the server password can now really be changed and removed.** The profile only
+  wrote `ServerPassword` when a value was set - clearing it left the old value in
+  `GameUserSettings.ini` and the server kept asking for it. The entry is now always written
+  (empty = no password).
+- **Settings: cleared fields are submitted.** The form only sent non-empty values, so a password
+  could never be removed (message "no changes"). Empty values are now sent when the field had a
+  value before; untouched empty fields are still skipped.
+- **Settings: password fields render as password inputs** (previously a plain text field showing
+  the password).
+
 ## [0.45] — 2026-11-21
 
 ### Fixed

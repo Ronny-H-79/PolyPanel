@@ -1915,6 +1915,9 @@ function _setField(v){
     const opts=(v.choices||[]).map(o=>`<option value="${String(o).replace(/"/g,'&quot;')}"`
       + (String(v.value)===String(o)?' selected':'')+`>${lab[o]||o}</option>`).join('');
     field=`<select data-i="${i}">${opts}</select>`;
+  } else if(v.type==='password'){
+    field=`<input type="password" autocomplete="new-password" data-i="${i}" value="${(v.value||'').replace(/"/g,'&quot;')}"
+             placeholder="leer = kein Passwort">`;
   } else if(v.type==='longtext'){
     field=`<textarea data-i="${i}" rows="4" style="width:100%;resize:vertical"
              >${(v.value||'').replace(/\\n/g,String.fromCharCode(10)).replace(/</g,'&lt;')}</textarea>`;
@@ -2152,7 +2155,9 @@ async function saveSettings(){
     if(el.type==='checkbox') value=el.checked?'true':'false';
     else if(el.tagName==='TEXTAREA') value=el.value.split(String.fromCharCode(13)).join('').split(String.fromCharCode(10)).join(String.fromCharCode(92)+'n').trim();
     else value=el.value.trim();
-    if(value!=='' && value!==v.value){
+    // Auch leere Werte senden, wenn vorher etwas drinstand: nur so laesst sich ein
+    // Passwort entfernen. Unveraenderte leere Felder bleiben weiter aussen vor.
+    if(value!==v.value && (value!=='' || String(v.value||'')!=='')){
       payload.push({file:v.file,section:v.section,key:v.key,value:value});
     }
   });

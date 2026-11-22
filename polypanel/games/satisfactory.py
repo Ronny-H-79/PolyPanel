@@ -129,8 +129,9 @@ class SatisfactoryProfile(GameProfile):
         if not cp.has_section(section):
             cp.add_section(section)
         cp.set(section, "ServerName", inst.session_name)
-        if inst.rcon_password:
-            cp.set(section, "ServerPassword", inst.rcon_password)
+        # Immer schreiben, auch leer: sonst laesst sich ein Passwort nie entfernen -
+        # der alte Wert bleibt in der Datei stehen und der Server fragt weiter danach.
+        cp.set(section, "ServerPassword", inst.rcon_password or "")
         cp.set(section, "MaxPlayers", str(inst.max_players))
         with open(path, "w", encoding="utf-8") as fh:
             cp.write(fh, space_around_delimiters=False)
