@@ -132,6 +132,20 @@ def rcon_cmd(inst: Instance, cmd: str, timeout: float = 12.0) -> str:
 
 
 def players(inst: Instance) -> list[dict[str, str]]:
+    """Spielerliste der Instanz.
+
+    Spiele mit eigenem Weg (Satisfactory: `QueryServerState`, weil es kein `ListPlayers` gibt)
+    liefern die Namen selbst - deren Antwort hat Vorrang. Nur wenn das Profil `None` meldet,
+    wird die RCON-/Telnet-Ausgabe ausgewertet.
+    """
+    eigene = getattr(inst.profile, "players", None)
+    if callable(eigene):
+        try:
+            namen = eigene(inst)
+        except Exception:      # noqa: BLE001 - Spielerliste darf den Status nie kippen
+            namen = None
+        if namen is not None:
+            return [{"id": str(i), "name": str(n), "steamid": ""} for i, n in enumerate(namen)]
     try:
         out = rcon_cmd(inst, getattr(inst.profile, "players_command", "ListPlayers"), timeout=10)
     except Exception:  # noqa: BLE001

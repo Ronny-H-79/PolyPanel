@@ -1,3 +1,13 @@
+## [0.48] — 2026-11-21
+
+### Behoben
+
+- **Satisfactory: Spielerliste blieb leer, auch mit API-Token.** Das Panel fragte die Spieler immer
+  ueber `ListPlayers` ab - einen Befehl, den Satisfactory nicht kennt (die Abfrage endete im
+  `insufficient_scope`-Fehler des API-Aufrufs und die Liste blieb leer). Jetzt hat der spieleigene
+  Weg Vorrang: Satisfactory liefert die Spieler aus `QueryServerState`, alle anderen Spiele
+  weiterhin ueber RCON/Telnet.
+
 ## [0.47] — 2026-11-21
 
 ### Neu
