@@ -1157,6 +1157,7 @@ body[data-game="ark"] #mods-nonark{display:none !important}
 body[data-game="starrupture"] [data-tab="mods"]{display:none !important}
 body[data-game="starrupture"] .tab-mods{display:none !important}
 body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{display:none !important}
+""" + MOBILE_CSS + """
 </style></head><body data-game="__GAME__">
 <canvas id="bg"></canvas>
 <div class="modal" id="modal" onclick="if(event.target.id==='modal')closeModal()">

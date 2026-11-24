@@ -1,3 +1,10 @@
+## [0.65] — 2026-11-24
+
+### Fixed
+- **The mobile rules were missing on the instance page.** The instance template had its own
+  `<style>` element without the mobile block, so the file list stayed wide and the boxes small
+  there. The rules are now appended there too.
+
 ## [0.64] — 2026-11-24
 
 ### Changed

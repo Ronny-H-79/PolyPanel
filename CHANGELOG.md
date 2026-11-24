@@ -1,3 +1,10 @@
+## [0.65] — 2026-11-24
+
+### Behoben
+- **Handy-Regeln fehlten auf der Instanzseite.** Der Instanz-Reiter hatte ein eigenes
+  `<style>`-Element, in dem der Handy-Block nicht angehängt war — dort blieb die Dateiliste breit
+  und die Kästchen klein. Die Regeln stehen jetzt auch dort am Ende.
+
 ## [0.64] — 2026-11-24
 
 ### Geändert
