@@ -1,3 +1,9 @@
+## [0.63] — 2026-11-24
+
+### Geändert
+- **Aktions-Kästchen auf dem Handy 36 × 36 px.** Beim Aufräumen war die Vergrößerung für schmale
+  Bildschirme verloren gegangen; die Felder bleiben jetzt auch mobil groß genug für den Daumen.
+
 ## [0.62] — 2026-11-24
 
 ### Behoben

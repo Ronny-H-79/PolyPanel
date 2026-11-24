@@ -484,6 +484,8 @@ MOBILE_CSS = """
   section,.card,main>section{min-width:0}
   #dateiListe{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   #dateiListe table{min-width:520px}
+  /* Aktions-Kaestchen fingerfreundlich */
+  a.fa{min-width:36px;height:36px;font-size:16px}
   /* Log lesbar statt winzig */
   #log{font-size:12px;line-height:1.5;height:58vh;min-height:320px;padding:8px}
   pre{font-size:12px}

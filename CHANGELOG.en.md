@@ -1,3 +1,9 @@
+## [0.63] — 2026-11-24
+
+### Changed
+- **Action boxes are 36 × 36 px on phones.** The mobile enlargement got lost while tidying up; the
+  fields are large enough for a thumb again.
+
 ## [0.62] — 2026-11-24
 
 ### Fixed
