@@ -1,3 +1,16 @@
+## [0.53] — 2026-11-24
+
+### Fixed
+- **The update badge offered a downgrade.** When the local build was already newer than GitHub
+  (own deploy before the push), the panel reported “update 0.52 → 0.51” — a downgrade as an
+  update. Only a **higher** GitHub version counts as an update now; if the local build is ahead,
+  the badge stays on “up to date”.
+- **A stale cache pinned the old reading.** The 10-minute cache was served even when the “newer”
+  version it recorded was older than the installed one. Such entries are dropped and re-checked.
+- **The build file is no longer shipped.** `.build` was tracked in the repo and overwritten with a
+  stale version  on every deploy, so the panel kept reporting “new build available” even
+  though version and commit already matched. The file is now only written on update or deploy.
+
 ## [0.52] — 2026-11-24
 
 ### Added

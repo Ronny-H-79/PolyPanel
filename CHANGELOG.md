@@ -1,3 +1,18 @@
+## [0.53] — 2026-11-24
+
+### Behoben
+- **Die Update-Anzeige bot einen Rückschritt an.** Stand lokal schon eine neuere Version als auf
+  GitHub (eigener Deploy vor dem Push), meldete das Panel „update 0.52 → 0.51“ — also ein
+  Downgrade als Update. Jetzt gilt nur noch eine **höhere** GitHub-Version als Update; ist die
+  eigene Fassung voraus, bleibt die Anzeige auf „aktuell“.
+- **Veralteter Cache hielt die alte Anzeige fest.** Der 10-Minuten-Cache wurde auch dann
+  ausgeliefert, wenn die darin vermerkte „neue“ Version älter war als die installierte. Solche
+  Einträge werden jetzt verworfen und frisch geprüft.
+- **Die Build-Datei wird nicht mehr mitgeliefert.** `.build` lag im Repo und wurde bei jedem
+  Deploy mit einer uralten Fassung  überschrieben — dadurch meldete das Panel dauerhaft
+  „neuer Build verfügbar“, obwohl Version und Commit schon stimmten. Die Datei entsteht jetzt nur
+  noch beim Update bzw. Deploy.
+
 ## [0.52] — 2026-11-24
 
 ### Neu

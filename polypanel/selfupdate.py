@@ -130,8 +130,12 @@ def check(timeout: int = 10, force: bool = False) -> dict:
     if not force:
         cached = _cache_read()
         if cached and cached.get("installed") == local:
-            cached.pop("_t", None)
-            return cached
+            # Eine gecachte "neue" Version, die aelter ist als die installierte, ist
+            # veraltet (z.B. direkt nach dem Deploy) - dann neu fragen statt anzeigen.
+            avail = cached.get("available") or ""
+            if not (_tuple(avail) and _tuple(avail) < _tuple(local)):
+                cached.pop("_t", None)
+                return cached
     remote = ""
     try:
         # API liefert immer den aktuellen Stand (raw.githubusercontent.com cached bis zu 5 Minuten)
@@ -145,10 +149,16 @@ def check(timeout: int = 10, force: bool = False) -> dict:
             return {"ok": False, "error": "%s: %s" % (exc.__class__.__name__, exc),
                     "installed": local, "available": "", "update": False}
     newer = bool(remote) and _tuple(remote) > _tuple(local)
+    # Lokal schon weiter als GitHub (eigener Build vor dem Push): kein Update anbieten.
+    # Sonst stand in der Oberflaeche "update 0.25 -> 0.24", also ein Rueckschritt.
+    ahead = bool(remote) and _tuple(remote) < _tuple(local)
     local_sha = local_build().get("sha", "")
     commit = remote_commit(timeout)
-    changed = bool(commit and local_sha and commit != local_sha)
-    info = {"ok": True, "installed": local, "available": remote, "update": newer or changed,
+    # Ein anderer Commit zaehlt nur bei gleicher Version (Nachzuegler im selben Stand).
+    # Bei aelterer GitHub-Version ist der Commit-Vergleich wertlos.
+    changed = bool(not ahead and not newer and commit and local_sha and commit != local_sha)
+    info = {"ok": True, "installed": local, "available": local if ahead else remote,
+            "update": newer or changed, "ahead": ahead,
             "commit": commit, "local_commit": local_sha,
             "url": "https://github.com/%s" % REPO}
     _cache_write(info)
