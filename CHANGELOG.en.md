@@ -1,3 +1,12 @@
+## [0.52] — 2026-11-24
+
+### Added
+- **Action bar on the instance cards.** Instead of six grey text buttons each card now carries a
+  coloured pill with three groups — like a file manager: **red** stop and delete, **blue** menu,
+  update, AsaApi, **green** start and restart. The icons keep the text as a tooltip, disabled
+  actions stay visible (faded) instead of disappearing, and a small dot on the AsaApi icon marks a
+  pending update.
+
 ## [0.51] — 2026-11-24
 
 ### Added

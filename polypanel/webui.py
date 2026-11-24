@@ -190,6 +190,23 @@ button:disabled{opacity:.35;cursor:not-allowed;border-color:#1b3a33;color:var(--
 button:disabled:hover{border-color:#1b3a33;color:var(--dim)}
 button.primary{border-color:var(--acc);color:var(--acc)}
 button.danger:hover{border-color:var(--err);color:var(--err)}
+/* Aktionsleiste der Instanzkarten: eine Pille, drei farbige Gruppen
+   (rot = anhalten/loeschen, blau = verwalten, gruen = starten). */
+.actbar{display:inline-flex;align-items:stretch;border-radius:999px;overflow:hidden;
+  box-shadow:0 1px 0 rgba(0,0,0,.5);margin-left:auto}
+.actbar .ag{display:inline-flex;align-items:center;padding:0 2px}
+.actbar button{background:transparent;border:0;border-radius:0;padding:7px 9px;color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.actbar button:hover{background:rgba(255,255,255,.18);color:#fff;border:0}
+.actbar button:disabled{opacity:.38;color:#fff}
+.actbar button:disabled:hover{background:transparent}
+.actbar svg{width:15px;height:15px;fill:currentColor;display:block}
+.ag-red{background:#c9372c}
+.ag-blue{background:#2065d1}
+.ag-green{background:#1f9d55}
+.actbar .dot{position:relative}
+.actbar .dot::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;
+  border-radius:50%;background:#ffd166;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .plTile{cursor:pointer}
 .plTile:hover b{color:var(--acc)}
 .plModal{display:none;position:fixed;inset:0;background:rgba(3,7,10,.78);z-index:60;
@@ -568,6 +585,17 @@ document.addEventListener('DOMContentLoaded', function(){ updateHint(); fillMap(
 <div class="cards" id="cards"></div>
 <script>""" + BG_JS + """
 const L=__LANGJSON__;
+// Symbole der Aktionsleiste: weiss auf farbigem Grund, 15 px.
+const ICO = {
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>',
+  restart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.7 9h-2.1A5 5 0 1 1 12 7v3l4-4-4-4v3z"/></svg>',
+  update:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9l3-3 1.4 1.4L12 16l-5.4-5.6L8 9l3 3V3zM5 19h14v2H5z"/></svg>',
+  menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg>',
+  download:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9l3-3 1.4 1.4L12 16l-5.4-5.6L8 9l3 3V3zM5 19h14v2H5z"/></svg>',
+  plugin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3a2 2 0 0 1 4 0v1h3a1 1 0 0 1 1 1v3h1a2 2 0 0 1 0 4h-1v3a1 1 0 0 1-1 1h-3v-1a2 2 0 0 0-4 0v1H6a1 1 0 0 1-1-1v-3H4a2 2 0 0 1 0-4h1V5a1 1 0 0 1 1-1h3z"/></svg>',
+};
 async function toggleLang(){
   const next = (L.lang === 'de') ? 'en' : 'de';
   try{ await fetch('/api/lang?set=' + next + '&token=' + encodeURIComponent(T), {method:'POST'}); }
@@ -659,10 +687,12 @@ async function load(){
           const startingNow = (a==='start'||a==='restart'||a==='update'||a==='delete'||a==='asaapi') || (i.running && !i.ready);
           const stoppingNow = (a==='stop');
           const off = ' disabled';
-          const menu = (dis)=>`<a href="/i/${i.name}?token=${encodeURIComponent(T)}"><button${dis}>${L['common.menu']}</button></a>`;
-          const bStart = (dis)=>`<button onclick="act('${i.name}','start')"${dis}>${L['common.start']}</button>`;
-          const bRestart=(dis)=>`<button onclick="act('${i.name}','restart')"${dis}>${L['common.restart']}</button>`;
-          const bUpdate = (dis)=>`<button onclick="updInst('${i.name}')"${dis}>${L['common.update']}</button>`;
+          // Eine Pille, drei Gruppen - wie in einem Dateimanager:
+          // rot = anhalten/loeschen, blau = verwalten, gruen = starten.
+          const menu = (dis)=>`<a href="/i/${i.name}?token=${encodeURIComponent(T)}" title="${L['common.menu']}"><button${dis} aria-label="${L['common.menu']}">${ICO.menu}</button></a>`;
+          const bStart = (dis)=>`<button onclick="act('${i.name}','start')"${dis} title="${L['common.start']}" aria-label="${L['common.start']}">${ICO.play}</button>`;
+          const bRestart=(dis)=>`<button onclick="act('${i.name}','restart')"${dis} title="${L['common.restart']}" aria-label="${L['common.restart']}">${ICO.restart}</button>`;
+          const bUpdate = (dis)=>`<button onclick="updInst('${i.name}')"${dis} title="${L['common.update']}" aria-label="${L['common.update']}">${ICO.update}</button>`;
           const bApi    = (dis)=>{
             // AsaApi gibt es nur fuer ARK; der Knopf erscheint nur, wenn er etwas zu tun hat
             // (AsaApi fehlt oder es liegt ein Update vor).
@@ -670,25 +700,31 @@ async function load(){
             const _u=i.api_update, _have=i.api_version||'';
             if(_have && !_u) return '';
             const _tip = _u ? L['card.asaapi_new'].replace('{v}', _u.available) : L['card.asaapi_hint'];
-            const _lbl = _u ? `${L['card.asaapi']} <span class="badge warn">\u25b2 ${_u.available}</span>`
-                            : L['card.asaapi'];
-            return `<button onclick="apiInst('${i.name}')"${dis} title="${_tip}">${_lbl}</button>`;
+            return `<button class="${_u?'dot':''}" onclick="apiInst('${i.name}')"${dis} title="${_tip}" aria-label="${L['card.asaapi']}">${ICO.plugin}</button>`;
           };
-          const bStop   = (dis)=>`<button class="danger" onclick="act('${i.name}','stop')"${dis}>${L['common.stop']}</button>`;
-          const bDel    = (dis)=>`<button class="danger" onclick="delInst('${i.name}',${i.size_gb||0})"${dis}>${L['common.delete']}</button>`;
+          const bStop   = (dis)=>`<button onclick="act('${i.name}','stop')"${dis} title="${L['common.stop']}" aria-label="${L['common.stop']}">${ICO.stop}</button>`;
+          const bDel    = (dis)=>`<button onclick="delInst('${i.name}',${i.size_gb||0})"${dis} title="${L['common.delete']}" aria-label="${L['common.delete']}">${ICO.trash}</button>`;
           if(!i.installed)
-            return `<button class="primary" onclick="install('${i.name}')"${startingNow||stoppingNow?off:''}>${L['dash.install']}</button>
-                    <button class="danger" onclick="delInst('${i.name}',0)"${startingNow||stoppingNow?off:''}>${L['common.delete']}</button>
+            return `<div class="actbar">
+                      <span class="ag ag-blue">${menu('')}</span>
+                      <span class="ag ag-green"><button class="primary" onclick="install('${i.name}')"${startingNow||stoppingNow?off:''} title="${L['dash.install']}" aria-label="${L['dash.install']}">${ICO.download}</button></span>
+                      <span class="ag ag-red">${bDel(startingNow||stoppingNow?off:'')}</span>
+                    </div>
                     ${i.game==='ark'?`<div class="meta" style="flex-basis:100%;margin-top:6px">${L['dash.install_asaapi']}</div>`:''}`;
           // Menue bleibt immer bedienbar - von dort kommt man an Log, Konfig und alles weitere.
+          const bar = (startDis, restartDis, updDis, stopDis, delDis)=>
+            `<div class="actbar">
+               <span class="ag ag-red">${bStop(stopDis)}${bDel(delDis)}</span>
+               <span class="ag ag-blue">${menu('')}${bUpdate(updDis)}${bApi(updDis)}</span>
+               <span class="ag ag-green">${bStart(startDis)}${bRestart(restartDis)}</span>
+             </div>`;
           if(stoppingNow)
-            return menu('')+bStart(off)+bRestart(off)+bUpdate(off)+bApi(off)+bStop(off)+bDel(off);
+            return bar(off, off, off, off, off);
           if(startingNow)
-            return menu('')+bStart(off)+bRestart(off)+bUpdate(off)+bApi(off)+bStop('')+bDel(off);
+            return bar(off, off, off, '', off);
           // Update ist bewusst auch bei gestoppter Instanz bedienbar: genau dann
           // lassen sich die Serverdateien tauschen.
-          return menu('')+bStart(i.running?off:'')+bRestart(i.running?'':off)+
-                 bUpdate('')+bApi('')+bStop(i.running?'':off)+bDel('');
+          return bar(i.running?off:'', i.running?'':off, '', i.running?'':off, '');
         })()}
       </div>
       </div>

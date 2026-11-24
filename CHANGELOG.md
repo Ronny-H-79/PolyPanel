@@ -1,3 +1,12 @@
+## [0.52] — 2026-11-24
+
+### Neu
+- **Aktionsleiste der Instanzkarten.** Statt sechs grauer Textknöpfe steht auf jeder Karte eine
+  farbige Pille mit drei Gruppen — wie in einem Dateimanager: **rot** anhalten und löschen,
+  **blau** Menü, Update, AsaApi, **grün** starten und neu starten. Die Symbole tragen den Text als
+  Tooltip, gesperrte Aktionen bleiben sichtbar (blass) statt zu verschwinden, und ein kleiner Punkt
+  am AsaApi-Symbol zeigt an, dass dort ein Update wartet.
+
 ## [0.51] — 2026-11-24
 
 ### Neu
