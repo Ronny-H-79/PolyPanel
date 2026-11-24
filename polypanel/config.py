@@ -282,10 +282,9 @@ def read_values(inst: Instance) -> list[dict]:
 def set_value(inst: Instance, which: str, section: str, key: str, value: str) -> None:
     """Einzelwert zeilenweise ersetzen/ergaenzen - Kommentare und Reihenfolge bleiben erhalten."""
     path = path_for(inst, which)
-    backup = ""
     if os.path.exists(path):
         from . import backups
-        backup = backups.save_config_copy(inst, path)
+        backups.save_config_copy(inst, path)
         with open(path, encoding="utf-8", errors="replace") as fh:
             lines = fh.read().splitlines()
     else:

@@ -32,8 +32,8 @@ polypanel supervise --all   # Auto-Restart, Zeitplan, Backups
 
 ## Stop-Reihenfolge (bewusst so)
 
-1. RCON `SaveWorld` — Spielstand sichern
-2. RCON `DoExit` — reguläres Beenden
+1. RCON `SaveWorld` - Spielstand sichern
+2. RCON `DoExit` - reguläres Beenden
 3. `SIGTERM` an die Prozessgruppe
 4. `SIGKILL`
 
@@ -43,4 +43,4 @@ Hinweise für Mitentwickler: [entwicklung.md](entwicklung.md)
 
 ---
 
-© 2026 Ronny H. · MIT-Lizenz, freie Nutzung — [Lizenz](../LICENSE)
+© 2026 Ronny H. · MIT-Lizenz, freie Nutzung - [Lizenz](../LICENSE)

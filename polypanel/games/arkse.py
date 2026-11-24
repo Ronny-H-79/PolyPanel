@@ -17,8 +17,8 @@ import glob
 import os
 import re
 
-from .base import GameProfile, _tcp_open
 from .arkse_labels import GROUPS, LABELS
+from .base import GameProfile, _tcp_open
 
 BIN_REL = os.path.join("ShooterGame", "Binaries", "Linux", "ShooterGameServer")
 CONFIG_REL = os.path.join("ShooterGame", "Saved", "Config", "LinuxServer")

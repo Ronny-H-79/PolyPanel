@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 import os
 import re
-import signal
 import shutil
+import signal
 import subprocess
 import tarfile
 import tempfile
@@ -82,7 +82,7 @@ def _steamcmd_bereit(cmd: str, log=print) -> bool:
     return bool(ensure_steamcmd(log=log))
 
 
-ACTIVE: dict[str, "subprocess.Popen[bytes]"] = {}
+ACTIVE: dict[str, subprocess.Popen[bytes]] = {}
 
 
 def cancel(name: str) -> dict[str, object]:

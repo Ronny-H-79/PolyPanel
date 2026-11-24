@@ -7,10 +7,9 @@ from __future__ import annotations
 
 import os
 import re
-import time
 
-from .instance import Instance
 from . import registry, runner
+from .instance import Instance
 
 RE_VALID = re.compile(r"Mod valid:\s*(.+?)\s*\((\d+)\)")
 RE_LOAD = re.compile(r"LoadGameMods Loading Mod .*?/Mods/(\d+)/(\d+)_(\d+)/")
@@ -418,7 +417,6 @@ def _search_cache_path(term: str, limit: int = 0) -> str:
 
 def _ddg_slugs(term: str, limit: int = 18) -> list[str]:
     """Mod-Slugs ueber die DuckDuckGo-HTML-Suche finden (kein API-Key noetig)."""
-    import json as _json
     import re as _re
     import urllib.parse
     import urllib.request

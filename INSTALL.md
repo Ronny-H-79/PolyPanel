@@ -23,7 +23,7 @@ sudo pacman -S wine           # Arch / CachyOS
 sudo apt install wine         # Debian / Ubuntu
 ```
 
-SteamCMD is downloaded automatically to `~/steamcmd` on first install — no root needed. The required
+SteamCMD is downloaded automatically to `~/steamcmd` on first install - no root needed. The required
 32-bit libraries are installed by the installer itself (lib32gcc, libc6:i386 or the distribution's
 packages); without them SteamCMD aborts with “exit 127”.
 
@@ -43,7 +43,7 @@ It is stored in `~/.config/polypanel/settings.json`. Changeable later at any tim
 
 ## Installation
 
-Install in your own user account — **without sudo**:
+Install in your own user account - **without sudo**:
 
 ```bash
 git clone https://github.com/Ronny-H-79/PolyPanel.git polyPanel
@@ -51,7 +51,7 @@ cd polyPanel && ./install.sh
 ```
 
 Everything goes to `~/.local/share/polypanel`, instances to `~/polypanel-instances`, servers run as your
-user. **Satisfactory only starts this way** — the server refuses to run as root.
+user. Satisfactory only starts this way: the server refuses to run as root.
 
 Starting `install.sh` as **root** is handled automatically: it creates the service user `polypanel` and
 installs there (`/home/polypanel`), so neither the panel nor the servers run as root. A different name
@@ -89,7 +89,7 @@ It checks Python and Wine, copies the program files, creates the `polypanel` com
 ## Web service (optional)
 
 The installer asks: "start the web UI automatically (systemd service)?" Answering yes creates a **system
-service** `/etc/systemd/system/polypanel-web.service` as root (`WantedBy=multi-user.target`, starts at boot) —
+service** `/etc/systemd/system/polypanel-web.service` as root (`WantedBy=multi-user.target`, starts at boot) -
 or as a normal user `~/.config/systemd/user/polypanel-web.service` (`systemctl --user enable --now`).
 Without it, start the UI when you need it: `polypanel web`.
 
@@ -104,12 +104,12 @@ reloads nginx and fetches the certificate). Without nginx, HTTPS also works dire
 
 ## Security (short)
 
-The UI is an admin console: **whoever has the token controls everything** — start, stop and delete servers,
+The UI is an admin console: whoever has the token controls everything - start, stop and delete servers,
 add mods, send console commands. Therefore:
 
 - Client install (mode `[1]`) and server with a domain (mode `[2]`): polypanel stays on `127.0.0.1`, access goes
   through the SSH tunnel or nginx with HTTPS. Only mode `[3]` binds directly to the outside.
-- **Never expose it unencrypted to the internet.** With `--host 0.0.0.0` and no TLS the token travels in
+- Never expose it unencrypted to the internet. With `--host 0.0.0.0` and no TLS the token travels in
   clear text through every hop. For public access use HTTPS via `polypanel proxy` or TLS directly.
 - The installer warns about mode `[3]` (IP and port) and asks before continuing.
 
@@ -124,7 +124,7 @@ the README, section "The token". Reset: delete the file, a new one is created on
 
 ## Set up
 
-**Normal way — in the browser:**
+Normal way - in the browser:
 
 ```bash
 polypanel web
@@ -134,13 +134,13 @@ Open the printed address with token, enter an instance name, pick the game (and 
 **Anlegen / Create**, then **Install** on the new card. That downloads the server files (~20 GB for
 ARK Evolved) and the service is registered automatically.
 
-**Optional, console only — the wizard:**
+Optional, console only - the wizard:
 
 ```bash
 polypanel wizard
 ```
 
-This runs in the **terminal on the server** — over SSH (`ssh user@server`) or on the console itself.
+This runs in the **terminal on the server**: over SSH (`ssh user@server`) or on the console itself.
 The wizard asks questions, so it needs an interactive session. It is not required: the same steps are
 in the web interface (name, game, map, **Anlegen**, **Installieren**).
 
@@ -178,7 +178,7 @@ systemctl --user enable --now polypanel-<name>
 loginctl enable-linger $USER      # keeps running without a logged-in session
 ```
 
-**Token forgotten or address lost?**
+Token forgotten or address lost?
 
 ```bash
 polypanel token          # web token plus file path and address
@@ -252,4 +252,4 @@ token `~/.config/polypanel`, instances with worlds `~/polypanel-instances/<name>
 
 ---
 
-© 2026 Ronny H. · MIT licence, free to use — [Licence](LICENSE)
+© 2026 Ronny H. · MIT licence, free to use - [Licence](LICENSE)

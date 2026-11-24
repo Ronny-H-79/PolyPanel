@@ -5,8 +5,8 @@ import os
 import time
 from collections import deque
 
-from .instance import Instance
 from . import runner
+from .instance import Instance
 
 HZ = os.sysconf("SC_CLK_TCK")
 PAGE = os.sysconf("SC_PAGE_SIZE")
@@ -114,8 +114,6 @@ def players_cached(inst: Instance) -> tuple[int, list[str]]:
         return len(cached[1]), cached[1]
     names: list[str] = []
     try:
-        import re
-        from .rcon import RconClient
         with inst.control(timeout=8) as rc:
             out = rc.command(getattr(inst.profile, "players_command", "ListPlayers"), timeout=10)
         from .playerparse import parse

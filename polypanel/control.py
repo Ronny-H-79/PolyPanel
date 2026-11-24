@@ -11,7 +11,6 @@ das Spielprofil:
 from __future__ import annotations
 
 import json
-import re
 import socket
 import ssl
 import time
@@ -45,7 +44,7 @@ class TelnetClient:
         while time.time() < deadline:
             try:
                 chunk = self._sock.recv(4096)
-            except (socket.timeout, TimeoutError):
+            except TimeoutError:
                 break
             if not chunk:
                 break
@@ -88,7 +87,7 @@ class TelnetClient:
         while time.time() < ende:
             try:
                 chunk = self._sock.recv(4096)
-            except (socket.timeout, TimeoutError):
+            except TimeoutError:
                 if buf.strip():
                     break
                 continue
@@ -116,7 +115,7 @@ class TelnetClient:
             finally:
                 self._sock = None
 
-    def __enter__(self) -> "TelnetClient":
+    def __enter__(self) -> TelnetClient:
         self.connect()
         return self
 
@@ -194,7 +193,7 @@ class SatisfactoryApi:
     def close(self) -> None:
         return None
 
-    def __enter__(self) -> "SatisfactoryApi":
+    def __enter__(self) -> SatisfactoryApi:
         self.connect()
         return self
 

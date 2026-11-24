@@ -11,12 +11,9 @@ Prueft zwei Dinge:
 
 Rueckgabewert 1, wenn etwas fehlt - damit in einem Release-Lauf pruefbar.
 """
+import os
 import re
 import sys
-import os
-
-
-import re
 
 
 def definitionen(txt):

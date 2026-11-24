@@ -32,8 +32,8 @@ polypanel supervise --all   # auto-restart, schedule, backups
 
 ## Stop order (deliberate)
 
-1. RCON `SaveWorld` — save the game state
-2. RCON `DoExit` — regular shutdown
+1. RCON `SaveWorld` - save the game state
+2. RCON `DoExit` - regular shutdown
 3. `SIGTERM` to the process group
 4. `SIGKILL`
 
@@ -41,4 +41,4 @@ A `kill` without step 1 costs everything since the last autosave.
 
 ---
 
-© 2026 Ronny H. · MIT licence, free to use — [Licence](../LICENSE)
+© 2026 Ronny H. · MIT licence, free to use - [Licence](../LICENSE)

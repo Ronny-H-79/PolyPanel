@@ -19,8 +19,8 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-from .base import GameProfile
 from ..control import ControlError
+from .base import GameProfile
 
 CONFIG_REL = os.path.join("FactoryGame", "Saved", "Config", "LinuxServer")
 LOG_REL = os.path.join("FactoryGame", "Saved", "Logs", "FactoryGame.log")
@@ -158,7 +158,7 @@ class SatisfactoryProfile(GameProfile):
 
     def ready(self, inst) -> bool:
         """Satisfactory ist bereit, wenn die HTTPS-API antwortet."""
-        from ..control import SatisfactoryApi, ControlError
+        from ..control import ControlError, SatisfactoryApi
         try:
             SatisfactoryApi("127.0.0.1", inst.port, inst.api_token, timeout=3).connect()
             return True

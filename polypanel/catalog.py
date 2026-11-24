@@ -9,7 +9,7 @@ Alle Eintraege sind auf dem Testserver erprobt oder folgen dem verifizierten Mus
 Kit-Liste. Freie Eingabe bleibt moeglich.
 """
 
-from typing import Iterable
+from collections.abc import Iterable
 
 W_A = "/Game/PrimalEarth/CoreBlueprints/Weapons/%s.%s"
 C_A = "/Game/PrimalEarth/CoreBlueprints/Items/Consumables/%s.%s"

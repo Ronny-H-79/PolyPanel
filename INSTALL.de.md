@@ -21,7 +21,7 @@ sudo pacman -S wine           # Arch / CachyOS
 sudo apt install wine         # Debian / Ubuntu
 ```
 
-SteamCMD wird beim ersten Installieren automatisch nach `~/steamcmd` geladen — kein root nötig.
+SteamCMD wird beim ersten Installieren automatisch nach `~/steamcmd` geladen - kein root nötig.
 Die nötigen 32-Bit-Bibliotheken richtet der Installer selbst ein (lib32gcc, libc6:i386 bzw. die
 Pakete der Distribution); ohne sie bricht SteamCMD mit „Exit 127“ ab.
 
@@ -41,7 +41,7 @@ Gespeichert wird das in `~/.config/polypanel/settings.json`. Spaeter jederzeit u
 
 ## Installation
 
-Im eigenen Benutzerkonto installieren — **ohne sudo**:
+Im eigenen Benutzerkonto installieren - **ohne sudo**:
 
 ```bash
 git clone https://github.com/Ronny-H-79/PolyPanel.git polypanel
@@ -49,7 +49,7 @@ cd polypanel && ./install.sh
 ```
 
 Alles landet unter `~/.local/share/polypanel`, Instanzen unter `~/polypanel-instances`, die Server laufen
-unter deinem Benutzer. **Satisfactory startet nur so** — der Server verweigert den Start als root.
+unter deinem Benutzer. **Satisfactory startet nur so**: der Server verweigert den Start als root.
 
 Wer `install.sh` als **root** startet, bekommt das automatisch: der Installer legt den Dienst-Benutzer
 `polypanel` an und installiert dorthin (`/home/polypanel`), damit weder Panel noch Server als root laufen.
@@ -84,7 +84,7 @@ und richtet `~/.config/polypanel` ein. Er braucht **keine** root-Rechte.
 
 Der Installer fragt: „Web-Oberflaeche automatisch starten (systemd-Dienst)?" Mit `j` legt er als
 **root** einen Systemdienst `/etc/systemd/system/polypanel-web.service` an (`WantedBy=multi-user.target`,
-startet beim Booten) — als normaler Benutzer stattdessen `~/.config/systemd/user/polypanel-web.service`
+startet beim Booten) - als normaler Benutzer stattdessen `~/.config/systemd/user/polypanel-web.service`
 (`systemctl --user enable --now`).
 Ohne Zustimmung startet man die Oberflaeche bei Bedarf mit `polypanel web`.
 
@@ -99,12 +99,12 @@ laedt nginx neu und holt das Zertifikat). Ohne nginx geht auch HTTPS direkt:
 
 ## Sicherheit (kurz)
 
-Die Oberflaeche ist eine Administrationskonsole: **wer den Token hat, kann alles steuern** - Server
+Die Oberflaeche ist eine Administrationskonsole: wer den Token hat, kann alles steuern - Server
 starten, stoppen, loeschen, Mods eintragen, Konsolenbefehle absetzen. Deshalb:
 
 - Client-Installation (Modus `[1]`) und Server mit Domain (Modus `[2]`): polypanel bleibt auf `127.0.0.1`,
   der Zugang laeuft ueber SSH-Tunnel bzw. nginx mit HTTPS. Nur Modus `[3]` bindet direkt nach aussen.
-- **Nicht unverschluesselt ins Internet stellen.** Bei `--host 0.0.0.0` ohne TLS wandert der Token im
+- Nicht unverschluesselt ins Internet stellen. Bei `--host 0.0.0.0` ohne TLS wandert der Token im
   Klartext ueber jede Zwischenstation. Fuer oeffentlichen Zugriff HTTPS per `polypanel proxy` oder TLS direkt.
 - Der Installer warnt bei Modus `[3]` (IP und Port) und fragt vorher nach.
 
@@ -120,7 +120,7 @@ Token zuruecksetzen: Datei loeschen, beim naechsten Start entsteht ein neuer.
 
 ## Einrichten
 
-**Normaler Weg — im Browser:**
+Normaler Weg - im Browser:
 
 ```bash
 polypanel web
@@ -130,13 +130,13 @@ Ausgegebene Adresse mit Token öffnen, Instanz-Namen eintragen, Spiel (bei ARK d
 **Anlegen** drücken, dann **Installieren** auf der neuen Karte. Damit werden die Serverdateien
 geladen (~20 GB bei ARK Evolved) und der Dienst automatisch eingerichtet.
 
-**Optional, nur Konsole — der Assistent:**
+Optional, nur Konsole - der Assistent:
 
 ```bash
 polypanel wizard
 ```
 
-Das laeuft im **Terminal auf dem Server** — per SSH (`ssh nutzer@server`) oder direkt an der Konsole.
+Das laeuft im **Terminal auf dem Server**: per SSH (`ssh nutzer@server`) oder direkt an der Konsole.
 Der Assistent stellt Fragen, braucht also eine interaktive Sitzung. Nötig ist er nicht: dieselben
 Schritte gibt es in der Web-Oberfläche (Name, Spiel, Karte, **Anlegen**, **Installieren**).
 
@@ -174,7 +174,7 @@ systemctl --user enable --now polypanel-<name>
 loginctl enable-linger $USER      # läuft auch ohne angemeldete Sitzung
 ```
 
-**Token vergessen oder Adresse verloren?**
+Token vergessen oder Adresse verloren?
 
 ```bash
 polypanel token          # Web-Token mit Dateipfad und Adresse
@@ -182,7 +182,7 @@ polypanel token --quiet  # nur der Token (für Skripte)
 polypanel url            # fertige Adresse inklusive Token
 ```
 
-Wenn der Befehl nicht im `PATH` liegt (Dienst-Benutzer, andere Sitzung) — voller Pfad:
+Wenn der Befehl nicht im `PATH` liegt (Dienst-Benutzer, andere Sitzung) - voller Pfad:
 
 ```bash
 /home/polypanel/.local/bin/polypanel token              # als Benutzer polypanel
@@ -204,7 +204,7 @@ echo "http://$(hostname -I | awk '{print $1}'):8790/?token=$(cat /home/polypanel
 Der Token liegt zusätzlich in `/home/polypanel/.config/polypanel/token` für den Dienst-Benutzer
 bzw. `~/.config/polypanel/token` bei einer Installation im eigenen Konto (Rechte `600`).
 
-Die fertige Adresse schreibt das Panel zusätzlich nach `/home/polypanel/.config/polypanel/url` (Rechte `600`) —
+Die fertige Adresse schreibt das Panel zusätzlich nach `/home/polypanel/.config/polypanel/url` (Rechte `600`) -
 `cat` genügt, sie bleibt auch nach einem Neustart aktuell.
 
 ## Deinstallieren
@@ -248,4 +248,4 @@ Token `~/.config/polypanel`, Instanzen mit Welten `~/polypanel-instances/<name>`
 
 ---
 
-© 2026 Ronny H. · MIT-Lizenz, freie Nutzung — [Lizenz](LICENSE)
+© 2026 Ronny H. · MIT-Lizenz, freie Nutzung - [Lizenz](LICENSE)

@@ -8,7 +8,6 @@ import socket
 
 from . import games
 from .instance import Instance
-
 from .paths import CONF_DIR
 
 MAPS = list(games.get("ark").maps)     # ASA-Karten (aeltere Aufrufer nutzen diese Liste)
@@ -208,8 +207,7 @@ def size_gb(inst: Instance) -> float:
 
 
 def info(inst: Instance) -> dict:
-    from . import runner
-    from . import metrics
+    from . import metrics, runner
     running = runner.is_running(inst)
     data = metrics.sample(inst) if running else {"cpu": 0.0, "ram_gb": 0.0, "ram_mb": 0,
                                                  "ram_peak_gb": 0.0, "uptime": 0, "players": 0,

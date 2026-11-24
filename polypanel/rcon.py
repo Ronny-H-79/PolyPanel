@@ -65,7 +65,7 @@ class RconClient:
         while time.time() < deadline:
             try:
                 req_id, pkt_type, _body = self._recv()
-            except (socket.timeout, TimeoutError):
+            except TimeoutError:
                 continue
             if pkt_type == SERVERDATA_AUTH_RESPONSE:
                 if req_id == -1:
@@ -88,7 +88,7 @@ class RconClient:
             while time.time() < deadline:
                 try:
                     rid, ptype, body = self._recv()
-                except (socket.timeout, TimeoutError):
+                except TimeoutError:
                     break
                 if ptype == SERVERDATA_RESPONSE_VALUE and rid == req_id:
                     parts.append(body)
@@ -107,7 +107,7 @@ class RconClient:
             finally:
                 self._sock = None
 
-    def __enter__(self) -> "RconClient":
+    def __enter__(self) -> RconClient:
         self.connect()
         return self
 

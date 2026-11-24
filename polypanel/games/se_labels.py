@@ -207,7 +207,7 @@ EXTRA.update({
 # Die Abschnitte oben ("# --- Titel") bestimmen den Reiter im Einstellungs-Formular.
 # Erlaubt sind nur die Gruppen aus SETGROUP_ORDER der Web-UI, eigene Slugs werden
 # stillschweigend verworfen - deshalb hier auf bekannte Slugs abgebildet.
-import re as _re
+import re as _re  # noqa: E402 - Import erst nach den Tabellen (Zirkelvermeidung)
 
 _ABSCHNITT = {
     "Limits & PCU": "struct",

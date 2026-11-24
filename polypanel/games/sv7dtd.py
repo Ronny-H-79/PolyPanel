@@ -12,7 +12,6 @@ import threading
 import time
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
 
 from .base import GameProfile
 from .sv7dtd_labels import LABELS
@@ -165,6 +164,7 @@ class SevenDaysProfile(GameProfile):
     def mods_install(self, inst, mod_id: str, log=print) -> str:
         """7D2D-Mod aus einem GitHub-Repo holen (ZIP) und nach Mods/ entpacken."""
         if "/" not in mod_id:
+            from ..control import ControlError
             raise ControlError("Für Nexus-Mods gibt es keinen API-Download (Premium nötig) - "
                                "bitte über die Webseite laden")
         import io as _io
@@ -270,7 +270,7 @@ class SevenDaysProfile(GameProfile):
         for key, val in values.items():
             pattern = re.compile(r'(<property\s+name="%s"\s+value=")[^"]*(")' % re.escape(key))
             if pattern.search(text):
-                text = pattern.sub(lambda m: m.group(1) + val.replace("&", "&amp;") + m.group(2), text)
+                text = pattern.sub(lambda m, wert=val: m.group(1) + wert.replace("&", "&amp;") + m.group(2), text)
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(text)
 
@@ -535,7 +535,7 @@ class SevenDaysProfile(GameProfile):
             pattern = re.compile(r'(<property\s+name="%s"\s+value=")[^"]*(")' % re.escape(name))
             if not pattern.search(text):
                 continue
-            text = pattern.sub(lambda m: m.group(1) + val.replace("&", "&amp;").replace('"', "&quot;") + m.group(2), text)
+            text = pattern.sub(lambda m, wert=val: m.group(1) + wert.replace("&", "&amp;").replace('"', "&quot;") + m.group(2), text)
             alias = self.ALIASES.get(name)
             if alias:
                 cur = getattr(inst, alias, "")

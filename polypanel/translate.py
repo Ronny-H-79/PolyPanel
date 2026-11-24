@@ -11,8 +11,8 @@ import hashlib
 import json
 import os
 import time
-import urllib.parse
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -253,7 +253,7 @@ def translate_items(items: list[dict], field: str, limit: int = 12) -> list[dict
     texte = [str(it.get(field) or "") for it in kopf]
     if not any(t.strip() for t in texte):
         return items
-    for it, neu in zip(kopf, to_german(texte)):
+    for it, neu in zip(kopf, to_german(texte), strict=False):
         if neu:
             it[field] = neu
     return items

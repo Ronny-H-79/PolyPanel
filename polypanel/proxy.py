@@ -28,7 +28,7 @@ def render(domain: str, port: int = 8790, auth_file: str = "", tls: bool = True)
                 '        auth_basic_user_file %s;\n' % auth_file)
 
     if not tls:
-        return """# PolyPanel - generiert von `PolyPanel proxy`
+        return f"""# PolyPanel - generiert von `PolyPanel proxy`
 server {{
     listen 80;
     server_name {domain};
@@ -47,9 +47,9 @@ server {{
         access_log off;
 {auth}    }}
 }}
-""".format(domain=domain, port=port, auth=auth)
+"""
 
-    return """# PolyPanel - generiert von `PolyPanel proxy`
+    return f"""# PolyPanel - generiert von `PolyPanel proxy`
 server {{
     listen 80;
     server_name {domain};
@@ -81,7 +81,7 @@ server {{
         access_log off;
 {auth}    }}
 }}
-""".format(domain=domain, port=port, auth=auth, fullchain=fullchain, privkey=privkey)
+"""
 
 
 def nginx_bin() -> str:
@@ -93,7 +93,6 @@ def test_config(path: str) -> tuple[bool, str]:
     binary = nginx_bin()
     if not binary:
         return False, "nginx nicht gefunden"
-    tmp = "/etc/nginx/nginx.conf"
     result = subprocess.run([binary, "-t"], capture_output=True, text=True)
     ok = result.returncode == 0
     return ok, (result.stderr or result.stdout).strip()

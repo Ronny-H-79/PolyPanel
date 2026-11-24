@@ -15,7 +15,7 @@ What polypanel does: overview, screenshots, mod management and notifications.
 | **Mods** | add/remove, active/inactive, images and descriptions from CurseForge |
 | **Language** | German and English, chosen at install time or switched any time |
 | **Settings** | INI values as a form (difficulty, taming, XP, harvest multipliers …) or raw |
-| **Backups** | save the world, restore, schedule, prune — with SaveWorld before packing |
+| **Backups** | save the world, restore, schedule, prune - with SaveWorld before packing |
 | **Snapshots** | full instance copy for a rollback after a broken update |
 | **Schedule** | restarts with countdown broadcast, automatic backups |
 | **Monitoring** | CPU, RAM (current and peak), players, uptime per instance, auto-restart after a crash |
@@ -39,17 +39,17 @@ The **Mods** tab has a search field. Three kinds of input work:
 |---|---|---|
 | **Mod ID** | `947033` | taken over directly |
 | **CurseForge link** | `https://www.curseforge.com/ark-survival-ascended/mods/spyglass` | the mod is resolved, shown with title and image |
-| **Search term** | `spy` | **suggestions appear while you type** — image, ID, downloads; click to add |
+| **Search term** | `spy` | suggestions appear while you type: image, ID, downloads; click to add |
 
 For **searching by name** polypanel needs a free CurseForge API key (field below,
 [console.curseforge.com](https://console.curseforge.com) → API keys). Without a key the search is
-unreliable because CurseForge blocks automated requests — IDs and links always work.
+unreliable because CurseForge blocks automated requests - IDs and links always work.
 
 ## Mod updates at a glance
 
 The **Mods** tab shows for every mod whether the installed file is still the newest. polypanel compares the
 installed folder (`<modid>_<fileid>`) with the latest file on CurseForge and shows an **UPDATE** marker
-plus "new for X days" when they differ. You see at once which modder has not shipped yet — without
+plus "new for X days" when they differ. You see at once which modder has not shipped yet - without
 opening every mod page.
 
 ## Notifications (Discord)
@@ -59,7 +59,7 @@ polypanel then reports to that channel when something happens that you need to k
 
 | Event | When |
 |---|---|
-| **Server crashed** | the process vanished without saying goodbye — with the last log lines |
+| **Server crashed** | the process vanished without saying goodbye - with the last log lines |
 | **Server hanging** | process runs, but the game port stays closed longer than `hang_seconds` |
 | **Server update available** | checked every 6 hours, once per new build |
 | **Backup failed** | instead of failing silently |
@@ -69,36 +69,36 @@ polypanel then reports to that channel when something happens that you need to k
 Routine like "server started" only goes to the log (`<instance>/.polypanel-notify.log`) so the channel does
 not fill up. **Send test** checks the webhook immediately.
 
-Important: a **manual stop** is respected — the supervisor will not start the server again until you
+Important: a **manual stop** is respected - the supervisor will not start the server again until you
 start it by hand or via the schedule.
 
 ## Removing an instance
 
 The dashboard card has **Delete**. The flow asks twice:
 
-1. "Remove the instance?" — the entry moves to `~/.config/polypanel/.trash/`, the server files stay.
-2. "Delete the server files too (X GB)?" — only if you confirm is the server directory removed.
+1. "Remove the instance?" - the entry moves to `~/.config/polypanel/.trash/`, the server files stay.
+2. "Delete the server files too (X GB)?" - only if you confirm is the server directory removed.
    Cancelling leaves the 12 GB untouched.
 
 If the server is still running it is stopped first (SaveWorld → DoExit). Only a directory named like a
-server folder (`arkserver…`) is ever deleted — a wrong path cannot hit your data.
+server folder (`arkserver…`) is ever deleted - a wrong path cannot hit your data.
 
 ## What polypanel handles for you
 
 Some games ship no Linux server (ARK: Survival Ascended, Space Engineers). To run them reliably on Linux a
-few tricks are needed — polypanel does that automatically, you do not have to know about it:
+few tricks are needed - polypanel does that automatically, you do not have to know about it:
 
-- **The server is always shut down cleanly.** The world is saved before every stop. Just cutting power
-  would cost everything since the last autosave — that does not happen here.
-- **No extra window.** Normally a black Windows console pops up with technical messages. Under polypanel the
+- The server is always shut down cleanly. The world is saved before every stop. Just cutting power
+  would cost everything since the last autosave - that does not happen here.
+- No extra window. Normally a black Windows console pops up with technical messages. Under polypanel the
   server runs fully in the background.
-- **Settings survive.** The admin password and the admin interface survive a restart — with a manually
+- Settings survive. The admin password and the admin interface survive a restart - with a manually
   started server ARK overwrites those values.
-- **Commands arrive.** Everything you send from the UI (messages, dino wipe, kicking players) goes through
+- Commands arrive. Everything you send from the UI (messages, dino wipe, kicking players) goes through
   the game's official admin interface.
-- **The anti-cheat service stays off.** It blocks startup on Linux, so polypanel starts the server without it —
+- The anti-cheat service stays off. It blocks startup on Linux, so polypanel starts the server without it -
   the usual way on your own server.
 
 ---
 
-© 2026 Ronny H. · MIT licence, free to use — [Licence](../LICENSE)
+© 2026 Ronny H. · MIT licence, free to use - [Licence](../LICENSE)

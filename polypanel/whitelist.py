@@ -4,8 +4,8 @@ from __future__ import annotations
 import os
 import re
 
-from .instance import Instance
 from . import registry
+from .instance import Instance
 
 WL_NAME = "PlayersExclusiveJoinList.txt"
 

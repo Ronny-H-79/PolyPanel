@@ -20,7 +20,7 @@ zuordnen lassen. Eine neue Version setzen, taggen und pushen:
 
 - Start ohne `-NoBattlEye`: der Server startet unter Wine nicht zuverlässig.
 - `RCONEnabled` und `ServerAdminPassword` überleben nur, wenn die Kopfzeile
-  `;METADATA=(Diff=true, UseCommands=true)` in der `GameUserSettings.ini` erhalten bleibt —
+  `;METADATA=(Diff=true, UseCommands=true)` in der `GameUserSettings.ini` erhalten bleibt -
   sonst generiert ARK die Datei beim Start neu.
 - Ein Wine-Konsolenfenster entsteht, wenn der Prozess ohne Terminal startet; ein privates
   `XDG_RUNTIME_DIR` ohne Wayland-Socket verhindert es (Wine 11 nutzt sonst `wayland-0` per Default).
@@ -31,4 +31,4 @@ zuordnen lassen. Eine neue Version setzen, taggen und pushen:
 
 ---
 
-© 2026 Ronny H. · MIT licence, free to use — [Licence](../LICENSE)
+© 2026 Ronny H. · MIT licence, free to use - [Licence](../LICENSE)

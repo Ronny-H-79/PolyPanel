@@ -124,6 +124,23 @@ def write_build(sha: str, version: str) -> None:
         pass
 
 
+def entscheide(local: str, remote: str, commit: str, local_sha: str) -> tuple[bool, str, bool]:
+    """Sagt, ob ein Update angeboten wird.
+
+    Rueckgabe: (update, available, ahead). ``ahead`` heisst: die installierte
+    Fassung ist neuer als die auf GitHub - dann nichts anbieten, sonst stand in
+    der Oberflaeche "update 0.25 -> 0.24", also ein Rueckschritt.
+    """
+    if not remote:
+        return False, "", False
+    newer = _tuple(remote) > _tuple(local)
+    ahead = _tuple(remote) < _tuple(local)
+    # Ein anderer Commit zaehlt nur bei gleicher Version (Nachzuegler im selben Stand).
+    # Bei abweichender Version ist der Commit-Vergleich wertlos.
+    changed = bool(not ahead and not newer and commit and local_sha and commit != local_sha)
+    return newer or changed, local if ahead else remote, ahead
+
+
 def check(timeout: int = 10, force: bool = False) -> dict:
     """Vergleicht die installierte Version mit der auf GitHub (10 Minuten gecacht)."""
     local = installed_version()
@@ -148,17 +165,11 @@ def check(timeout: int = 10, force: bool = False) -> dict:
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "error": "%s: %s" % (exc.__class__.__name__, exc),
                     "installed": local, "available": "", "update": False}
-    newer = bool(remote) and _tuple(remote) > _tuple(local)
-    # Lokal schon weiter als GitHub (eigener Build vor dem Push): kein Update anbieten.
-    # Sonst stand in der Oberflaeche "update 0.25 -> 0.24", also ein Rueckschritt.
-    ahead = bool(remote) and _tuple(remote) < _tuple(local)
     local_sha = local_build().get("sha", "")
     commit = remote_commit(timeout)
-    # Ein anderer Commit zaehlt nur bei gleicher Version (Nachzuegler im selben Stand).
-    # Bei aelterer GitHub-Version ist der Commit-Vergleich wertlos.
-    changed = bool(not ahead and not newer and commit and local_sha and commit != local_sha)
-    info = {"ok": True, "installed": local, "available": local if ahead else remote,
-            "update": newer or changed, "ahead": ahead,
+    update, available, ahead = entscheide(local, remote, commit, local_sha)
+    info = {"ok": True, "installed": local, "available": available,
+            "update": update, "ahead": ahead,
             "commit": commit, "local_commit": local_sha,
             "url": "https://github.com/%s" % REPO}
     _cache_write(info)
@@ -257,7 +268,7 @@ def notes(version: str = "", timeout: int = 10) -> dict:
             break
         out.append(line)
     body = "\n".join(out).strip()
-    body = "\n".join(l for l in body.splitlines() if not l.startswith("### "))
+    body = "\n".join(zeile for zeile in body.splitlines() if not zeile.startswith("### "))
     return {"ok": True, "version": version, "text": body}
 
 

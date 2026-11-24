@@ -2,16 +2,15 @@
 from __future__ import annotations
 
 import os
-import signal
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
 
-from .installer import pump_output, _plattform_flagge
+from .installer import _plattform_flagge, pump_output
 from .instance import Instance
-from .rcon import RconClient, RconError
 
 STEAMCMD = os.path.expanduser("~/steamcmd/steamcmd.sh")
 
@@ -111,7 +110,7 @@ class maintenance:
         self.inst = inst
         self.reason = reason
 
-    def __enter__(self) -> "maintenance":
+    def __enter__(self) -> maintenance:
         try:
             with open(maintenance_lock(self.inst), "w") as fh:
                 fh.write("%s %s\n" % (time.strftime("%F %T"), self.reason))
@@ -529,7 +528,7 @@ def status(inst: Instance) -> dict[str, object]:
             else:
                 with inst.control(timeout=12) as rc:
                     out = rc.command(getattr(inst.profile, "players_command", "ListPlayers"), timeout=12)
-                    info["players"] = [l for l in out.splitlines() if l.strip()]
+                    info["players"] = [zeile for zeile in out.splitlines() if zeile.strip()]
                     info["rcon"] = "ok"
         except Exception as exc:                 # noqa: BLE001 - Status darf nie 500en
             info["rcon"] = "fehler: %s" % exc.__class__.__name__

@@ -9,8 +9,8 @@ import shutil
 import tarfile
 import time
 
-from .instance import Instance
 from . import runner
+from .instance import Instance
 
 BASE = os.path.expanduser("~/polypanel-backups")
 SKIP_DIRS = {"Logs", "CrashReportClient", "Crashes"}
@@ -78,7 +78,6 @@ def create(inst: Instance, label: str = "manuell") -> dict:
     """
     if runner.is_running(inst):
         try:
-            from .rcon import RconClient
             with inst.control(timeout=10) as rc:
                 rc.command("SaveWorld", timeout=25)
             time.sleep(3)

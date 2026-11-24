@@ -428,9 +428,10 @@ class EmpyrionProfile(GameProfile):
         mid = str(mod_id).strip()
         if not mid.isdigit():
             raise ControlError("Das ist keine Workshop-ID (nur Ziffern)")
-        from . import steam_workshop  # noqa: F401  (nur zur Dokumentation der Quelle)
         import subprocess
+
         from ..runner import STEAMCMD
+        from . import steam_workshop  # noqa: F401  (nur zur Dokumentation der Quelle)
         ziel = os.path.join(self.mods_path(inst), mid)
         if os.path.isdir(ziel):
             return "Mod %s liegt bereits in Content/Mods." % mid
@@ -516,7 +517,7 @@ class EmpyrionProfile(GameProfile):
         eintraege = admins_lesen(apfad)
         out.append({"file": "admins", "section": "", "key": "Elevated",
                     "label": "Admins", "type": "text",
-                    "hint": "SteamID64:Stufe, mehrere durch Komma — 3 GameMaster, 6 Moderator, 9 Admin",
+                    "hint": "SteamID64:Stufe, mehrere durch Komma - 3 GameMaster, 6 Moderator, 9 Admin",
                     "value": ", ".join("%s:%s" % (i, s or "3") for i, s in eintraege),
                     "group": "srv"})
         return out

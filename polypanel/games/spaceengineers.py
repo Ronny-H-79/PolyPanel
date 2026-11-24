@@ -560,7 +560,7 @@ class SpaceEngineersProfile(GameProfile):
                 val = klein
             pattern = re.compile(r"(<%s>)(.*?)(</%s>)" % (re.escape(key), re.escape(key)), re.S)
             if pattern.search(text):
-                text = pattern.sub(lambda m: m.group(1) + val + m.group(3), text, count=1)
+                text = pattern.sub(lambda m, wert=val: m.group(1) + wert + m.group(3), text, count=1)
             elif val != "" and key in LABELS:
                 # Option ist in der Datei noch nicht vorhanden: passend einsetzen
                 eintrag = "    <%s>%s</%s>\n" % (key, val, key)
@@ -608,7 +608,7 @@ class SpaceEngineersProfile(GameProfile):
         for key, val in (("ServerName", inst.session_name), ("MaxPlayers", str(inst.max_players)),
                          ("ServerPort", str(inst.port)), ("Password", inst.rcon_password or "")):
             text = re.sub(r"(<%s>)(.*?)(</%s>)" % (key, key),
-                          lambda m: m.group(1) + val + m.group(3), text, count=1, flags=re.S)
+                          lambda m, wert=val: m.group(1) + wert + m.group(3), text, count=1, flags=re.S)
         open(path, "w", encoding="utf-8").write(text)
 
     def ready(self, inst) -> bool:
@@ -693,5 +693,7 @@ LABELS.update({
 })
 
 # Restliche Optionen (ausgelagert, damit die Datei lesbar bleibt)
-from .se_labels import EXTRA as _SE_EXTRA, GRUPPE as _SE_GRUPPE   # noqa: E402
+from .se_labels import EXTRA as _SE_EXTRA  # noqa: E402 - Import erst nach den Tabellen (Zirkelvermeidung)
+from .se_labels import GRUPPE as _SE_GRUPPE  # noqa: E402 - siehe oben
+
 LABELS.update(_SE_EXTRA)

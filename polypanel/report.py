@@ -19,7 +19,6 @@ import urllib.error
 import urllib.request
 
 from . import __version__
-from .instance import Instance
 from .paths import SETTINGS_PATH
 
 PANEL = "PolyPanel"

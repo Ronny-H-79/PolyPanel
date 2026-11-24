@@ -1,14 +1,14 @@
 """Web-UI fuer PolyPanel: Dashboard mit Instanzen + Instanzseiten + JSON-API."""
 from __future__ import annotations
 
-import json
 import glob
+import hmac
+import json
 import os
 import re
-import hmac
 import secrets
-import socket
 import shutil
+import socket
 import ssl
 import threading
 import time
@@ -16,29 +16,78 @@ import urllib.parse
 from html import escape as html_escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .instance import Instance
-from . import commands as cmdreg
-from . import i18n
+from . import __version__, bans, catalog, games, i18n, installer, metrics, playerids, registry, runner, supervisor
 from . import backups as bk
+from . import commands as cmdreg
 from . import config as cfgfile
-from . import metrics
-from . import notify as notify_mod
-from . import report as report_mod
-from . import panellog as plog
-from . import __version__
 from . import mods as modlib
-from . import games, registry
-from . import runner
-from . import installer
+from . import notify as notify_mod
+from . import panellog as plog
+from . import report as report_mod
 from . import snapshots as snap
-from . import supervisor
 from . import whitelist as wl
-from .rcon import RconClient
+from .instance import Instance
+from .paths import TOKEN_PATH
 
-from .paths import TOKEN_PATH, CONF_DIR
-from . import catalog, bans, playerids
 RE_PLAYER = re.compile(r"^\s*(\d+)\.\s*(.+?)\s*,\s*([0-9A-Za-z]{15,32})\s*$")
 INSTALLS: dict[str, dict] = {}
+
+# POST-Pfad -> Methode. Ein Eintrag je Route, ein Verfahren je Fachthema.
+_POST_ROUTES: dict[str, str] = {
+    "/api/asaapi": "_post_asaapi",
+    "/api/backup": "_post_backups",
+    "/api/backup/delete": "_post_backups",
+    "/api/backup/restore": "_post_backups",
+    "/api/ban": "_post_bans",
+    "/api/cluster": "_post_cluster",
+    "/api/command": "_post_server",
+    "/api/config": "_post_config",
+    "/api/files/": "_post_files",
+    "/api/install": "_post_install",
+    "/api/instance/delete": "_post_instance_admin",
+    "/api/instances": "_post_instance_create",
+    "/api/lang": "_post_panel",
+    "/api/mods/add": "_post_mods",
+    "/api/mods/delete-files": "_post_mods",
+    "/api/mods/install": "_post_mods",
+    "/api/mods/key": "_post_mods",
+    "/api/mods/move": "_post_mods",
+    "/api/mods/nexuskey": "_post_mods",
+    "/api/mods/order": "_post_mods",
+    "/api/mods/pin": "_post_mods",
+    "/api/mods/refresh": "_post_mods",
+    "/api/mods/remove": "_post_mods",
+    "/api/mods/set": "_post_mods",
+    "/api/mods/uninstall": "_post_mods",
+    "/api/notify/test": "_post_notify",
+    "/api/panel/restart": "_post_panel",
+    "/api/player/action": "_post_players",
+    "/api/player/give": "_post_players",
+    "/api/rcon": "_post_server",
+    "/api/report": "_post_report",
+    "/api/restart": "_post_server",
+    "/api/schedule": "_post_schedule",
+    "/api/selfupdate": "_post_selfupdate",
+    "/api/settings": "_post_settings",
+    "/api/sftp": "_post_sftp",
+    "/api/snapshot": "_post_snapshots",
+    "/api/snapshot/delete": "_post_snapshots",
+    "/api/snapshot/restore": "_post_snapshots",
+    "/api/start": "_post_server",
+    "/api/stop": "_post_server",
+    "/api/tasks": "_post_schedule",
+    "/api/unban": "_post_bans",
+    "/api/update": "_post_server",
+    "/api/webhook": "_post_notify",
+    "/api/whitelist/add": "_post_whitelist",
+    "/api/whitelist/enable": "_post_whitelist",
+    "/api/whitelist/remove": "_post_whitelist",
+}
+
+# Pfad-Praefixe (z. B. Dateiverwaltung) -> Methode
+_POST_PREFIXE: list[tuple[str, str]] = [
+    ("/api/files/", "_post_files"),
+]
 # Laufende Loeschvorgaenge: Stoppen (bis 90 s) + Dateien entfernen (mehrere GB) dauern Minuten.
 # Der Klick startet deshalb nur einen Hintergrund-Job; die Oberflaeche fragt den Fortschritt ab.
 DELETES: dict[str, dict] = {}
@@ -885,7 +934,7 @@ async function act(name,what){
       if(banner) banner.textContent=alt.replace('{n}',name)+' ('+Math.round((Date.now()-t0)/1000)+' s)';
     }
     if(banner){
-      banner.textContent=alt.replace('{n}',name)+' — '+(L['act.slow']||'keine Rückmeldung');
+      banner.textContent=alt.replace('{n}',name)+' - '+(L['act.slow']||'keine Rückmeldung');
       setTimeout(()=>{ banner.style.display='none'; }, 6000);
     }
     load();
@@ -1251,7 +1300,7 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
     <div id="players">…</div></section>
 
   <section class="tab tab-overview on"><h2 data-t="inst.bans">Gesperrte Spieler</h2>
-    <div style="color:var(--dim);font-size:11px;line-height:1.45;margin:-4px 0 8px" data-t="inst.bans_hint">Hier stehen nur Spieler, die über dieses Panel gesperrt wurden — ARK liefert die Ban-Liste nicht über RCON. Spieler, die außerhalb gesperrt wurden, über das EOS-ID-Feld entbannen.</div>
+    <div style="color:var(--dim);font-size:11px;line-height:1.45;margin:-4px 0 8px" data-t="inst.bans_hint">Hier stehen nur Spieler, die über dieses Panel gesperrt wurden - ARK liefert die Ban-Liste nicht über RCON. Spieler, die außerhalb gesperrt wurden, über das EOS-ID-Feld entbannen.</div>
     <div id="bans"><span style="color:var(--dim)">–</span></div>
   </section>
 
@@ -1291,7 +1340,7 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
       <div id="modhits-local"></div>
       <div id="nexusbox" style="display:none;margin-top:14px">
         <div class="setrow"><label><b>NexusMods-API-Key</b>
-          <small><span data-t="mods.nexus_hint">Persönlicher Key — ganz unten auf dieser Seite:</span>
+          <small><span data-t="mods.nexus_hint">Persönlicher Key - ganz unten auf dieser Seite:</span>
             <a href="https://www.nexusmods.com/settings/api-keys" target="_blank" rel="noopener">nexusmods.com/settings/api-keys</a></small></label>
           <input id="nexuskey" type="password" placeholder="…"></div>
         <div class="row" style="align-items:center">
@@ -1488,11 +1537,11 @@ async function setupPoll(){
     fill.style.width=Math.max(2,Math.min(100,p.percent))+'%';
     const schritt=(p.step&&p.steps)?('Schritt '+p.step+'/'+p.steps+' · '):'';
     const tempo=(p.speed&&p.speed>0.1)?(' · '+Number(p.speed).toFixed(1)+' MB/s'):'';
-    text=schritt+(L[SETUP_HINTS[ph]]||L['setup.download']||'Serverdateien werden geladen')+' — '+Number(p.percent).toFixed(1)+' %'+tempo;
+    text=schritt+(L[SETUP_HINTS[ph]]||L['setup.download']||'Serverdateien werden geladen')+' - '+Number(p.percent).toFixed(1)+' %'+tempo;
   }else{
     fill.classList.add('indet'); fill.style.width='100%';
     const sek=(p.elapsed===null||p.elapsed===undefined)?null:Number(p.elapsed);
-    const dauer=sek===null?'':(sek<60?(' — '+sek+' s'):(' — '+Math.floor(sek/60)+' min '+(sek%60)+' s'));
+    const dauer=sek===null?'':(sek<60?(' - '+sek+' s'):(' - '+Math.floor(sek/60)+' min '+(sek%60)+' s'));
     const basis=(ph.indexOf('SE:')===0)?(L['setup.runtime']||'Laufzeit wird eingerichtet (Wine/.NET), 10-20 Minuten'):ph;
     text=basis+dauer;
   }
@@ -1815,7 +1864,7 @@ async function renderSftp(){
   window.SFTP_ADDR = an ? ('sftp://'+s.user+'@'+host+':'+s.port) : '';
   box.innerHTML = an ? `
     <div class="meta"><b>${L['sftp.user']||'Benutzer'}:</b> ${s.user} &middot; <b>${L['sftp.port']||'Port'}:</b> ${s.port}</div>
-    <div class="meta"><b>${L['sftp.pass']||'Passwort'}:</b> <code>${s.password||'—'}</code></div>
+    <div class="meta"><b>${L['sftp.pass']||'Passwort'}:</b> <code>${s.password||'-'}</code></div>
     <div class="meta"><b>Adresse:</b> <code>${window.SFTP_ADDR}</code></div>`
     : `<div class="meta">${L['sftp.off']||'SFTP ist aus.'}</div>`;
 }
@@ -2188,7 +2237,7 @@ async function loadInstalledMods(){
   if(!liste) return;
   try{
     const d=JSON.parse(await api('/api/mods/installed'));
-    if(pfad) pfad.textContent=d.path||'—';
+    if(pfad) pfad.textContent=d.path||'-';
     const e=d.entries||[];
     if(anz) anz.textContent = e.length ? ('· '+e.length) : '';
     const ids = d.workshop_ids || [];
@@ -3114,7 +3163,7 @@ def _translate_hits(data: dict, field: str, limit: int = 24) -> dict:
 def _delete_start(inst, files: bool) -> dict:
     """Loeschen im Hintergrund starten: Stoppen und Dateien entfernen dauern Minuten.
 
-    Der Klick soll nicht minutenlang haengen — die Oberflaeche fragt /api/delete/progress ab.
+    Der Klick soll nicht minutenlang haengen - die Oberflaeche fragt /api/delete/progress ab.
     """
     laufend = DELETES.get(inst.name)
     if laufend and laufend.get("running"):
@@ -3213,7 +3262,7 @@ def _uebersetzte_settings(inst) -> list:
         for feld in felder:
             if isinstance(feld, dict) and feld.get("key") == "ExperimentalMode":
                 feld["wirksam"] = wirksam
-                feld["hint"] = (feld.get("hint", "") + " — wirksam: "
+                feld["hint"] = (feld.get("hint", "") + " - wirksam: "
                                 + ("AN" if wirksam else "aus")
                                 + ((" (erzwungen: %s)" % grund) if wirksam and grund else ""))
     return felder
@@ -3740,134 +3789,183 @@ class Handler(BaseHTTPRequestHandler):
         # keep_blank_values: ein geleertes Feld (z. B. Uhrzeiten) muss auch geleert ankommen
         path, q = u.path, urllib.parse.parse_qs(u.query, keep_blank_values=True)
 
-        if path == "/api/panel/restart":
-            from . import selfupdate
-
-            # Auftrag an systemd, nicht selbst neu starten: der Timer-Thread gehoert zu diesem
-            # Prozess und wuerde mit ihm beendet - systemd fuehrt den Job trotzdem aus.
-            threading.Timer(1.0, lambda: selfupdate.restart_service(no_block=True)).start()
-            self._json({"ok": True, "info": "Neustart ausgeloest"})
+        name = _POST_ROUTES.get(path)
+        if not name:
+            for praefix, methode in _POST_PREFIXE:
+                if path.startswith(praefix):
+                    name = methode
+                    break
+        if name:
+            getattr(self, name)(path, q)
             return
+        # unbekannter Pfad: gleiche Antwort wie vorher (ohne Instanz die Instanz-Meldung)
+        self._send(404, b"keine Instanz" if not self._inst(q) else b"unbekannt")
 
-        if path == "/api/selfupdate":
-            from . import selfupdate
-
-            # synchron einspielen, damit die Oberflaeche Erfolg oder Fehler zeigen kann
-            result = selfupdate.apply()
-            if result.get("ok"):
-                threading.Timer(1.0, selfupdate.restart_service).start()
-            self._json(result)
-            return
-
-        if path == "/api/mods/uninstall":
-            inst_m = self._inst(q)
-            schluessel = q.get("id", [""])[0].strip()
-            if inst_m is None or not schluessel:
-                self._send(400, b"Instanz oder Mod fehlt")
+    def _post_asaapi(self, path: str, q: dict) -> None:
+        """AsaApi umschalten und einrichten."""
+        if path == "/api/asaapi":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
                 return
-            try:
-                self._send(200, _uninstall_mod(inst_m, schluessel).encode())
-            except (RuntimeError, OSError) as exc:
-                self._send(400, str(exc).encode())
-            return
 
-        if path == "/api/mods/nexuskey":
-            key = q.get("key", [""])[0].strip()
-            from .games.sv7dtd import SevenDaysProfile
-            SevenDaysProfile.set_nexus_key(key)
-            self._send(200, ("Nexus-Key gespeichert" if key else "Nexus-Key gelöscht").encode())
-            return
-
-        if path == "/api/mods/install":
-            inst_m = self._inst(q)
-            mid = q.get("id", [""])[0].strip()
-            if inst_m is None or not mid:
-                self._send(400, b"Instanz oder Mod-ID fehlt")
+            if inst.game != "ark":
+                self._send(200, b"AsaApi gibt es nur fuer ARK: Survival Ascended")
                 return
-            try:
-                msg = inst_m.profile.mods_install(inst_m, mid, log=lambda m: None)
-                if inst_m.game == "arkse":          # Mod-Liste steht in der Instanz-Config
-                    registry.save(inst_m)
-                    inst_m.write_ini()
-                self._send(200, msg.encode())
-            except Exception as exc:              # noqa: BLE001 - Fehler an die UI
-                self._send(400, str(exc).encode())
+            if q.get("enabled", [""])[0] in ("0", "1"):
+                an = q.get("enabled", [""])[0] == "1"
+                if an and not os.path.exists(inst.loader_exe):
+                    self._send(200, b"AsaApi ist nicht installiert - Dateien fehlen")
+                    return
+                inst.asaapi = an
+                registry.save(inst)
+                self._send(200, ("AsaApi %s - Server neu starten, damit es greift."
+                                 % ("aktiv" if an else "aus (Start ohne Plugins)")).encode())
+                return
+            if inst.name in ACTIONS:
+                self._send(409, b"Es laeuft bereits eine Aktion fuer diese Instanz")
+                return
+
+            def _asaapi() -> None:
+                _log_step(inst, "asaapi: Installation angefordert")
+                ACTIONS[inst.name] = "asaapi"
+                try:
+                    res = installer.install_asaapi(
+                        inst, log=lambda m: _log_step(inst, "asaapi: %s" % m))
+                    if res.get("ok"):
+                        inst.asaapi = True
+                        registry.save(inst)
+                        _log_step(inst, "asaapi: %s installiert - Start ueber AsaApiLoader.exe "
+                                        "(Neustart noetig)" % res.get("tag", ""))
+                    else:
+                        _log_step(inst, "asaapi fehlgeschlagen: %s" % res.get("error", "?"))
+                except Exception as exc:  # noqa: BLE001 - Grund muss sichtbar werden
+                    _log_step(inst, "asaapi fehlgeschlagen: %s" % exc)
+                finally:
+                    ACTIONS.pop(inst.name, None)
+
+            threading.Thread(target=_asaapi, daemon=True).start()
+            self._json({"ok": True, "info": "AsaApi-Installation gestartet"})
+            return
+        if (path == "/api/start") and runner.is_running(inst):
+            self._json({"ok": True, "info": "laeuft bereits"})
             return
 
-        if path == "/api/instances":
-            port = q.get("port", [""])[0]
+    def _post_backups(self, path: str, q: dict) -> None:
+        """Backups erstellen, zurückholen, löschen."""
+        if path == "/api/backup":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             try:
-                inst = registry.create(
-                    q.get("name", [""])[0].strip(),
-                    q.get("map", ["Ragnarok_WP"])[0],
-                    int(port) if port.isdigit() else None,
-                    q.get("session", [""])[0],
-                    game=q.get("game", ["ark"])[0],
-                )
-            except (ValueError, RuntimeError) as exc:
+                info = bk.create(inst)
+                self._send(200, ("Backup erstellt: %s (%.1f MB)" % (info["file"], info["size_mb"])).encode())
+            except Exception as exc:  # noqa: BLE001
+                self._send(200, ("Backup-Fehler: %s" % exc).encode())
+            return
+        if path == "/api/backup/restore":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            fname = q.get("file", [""])[0]
+            try:
+                self._send(200, bk.restore(inst, fname).encode())
+            except Exception as exc:  # noqa: BLE001
+                self._send(200, ("Restore-Fehler: %s" % exc).encode())
+            return
+        if path == "/api/backup/delete":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            ok = bk.delete(inst, q.get("file", [""])[0])
+            self._send(200, ("geloescht" if ok else "nicht gefunden").encode())
+            return
+
+    def _post_bans(self, path: str, q: dict) -> None:
+        """Spieler bannen und entbannen."""
+        if path == "/api/ban":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            pid = q.get("id", [""])[0]
+            try:
+                out = rcon_cmd(inst, "BanPlayer %s" % pid)
+                wl.record_ban(inst, pid)
+                try:
+                    name = next((p.get("name", "") for p in players(inst) if p.get("steamid") == pid), "")
+                    bans.merken(inst, pid, name)
+                except Exception:            # noqa: BLE001 - Liste ist Beiwerk
+                    pass
+                self._send(200, ("%s: %s" % (pid, out or "gebannt")).encode())
+            except Exception as exc:  # noqa: BLE001
+                self._send(200, ("RCON-Fehler: %s" % exc).encode())
+            return
+        if path == "/api/unban":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            pid = q.get("id", [""])[0]
+            try:
+                out = rcon_cmd(inst, "UnbanPlayer %s" % pid)
+                wl.forget_ban(inst, pid)
+                self._send(200, ("%s: %s" % (pid, out or "entbannt")).encode())
+            except Exception as exc:  # noqa: BLE001
+                self._send(200, ("RCON-Fehler: %s" % exc).encode())
+            return
+
+    def _post_cluster(self, path: str, q: dict) -> None:
+        """Cluster-Transfer."""
+        if path == "/api/cluster":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            inst.cluster_id = (q.get("cluster_id", [""])[0] or "").strip()[:64]
+            inst.cluster_dir = (q.get("cluster_dir", [""])[0] or "").strip()
+            inst.cluster_transfer_filtering = q.get("transfer_filtering", ["1"])[0] not in ("0", "false", "False")
+            registry.save(inst)
+            self._send(200, ("Cluster gespeichert - ID %s, Verzeichnis %s. Neustart noetig."
+                             % (inst.cluster_name, inst.cluster_path)).encode())
+            return
+
+    def _post_config(self, path: str, q: dict) -> None:
+        """Ini-Werte lesen und schreiben."""
+        if path == "/api/config":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            which = q.get("file", ["gus"])[0]
+            length = int(self.headers.get("Content-Length") or 0)
+            text = self.rfile.read(length).decode("utf-8", "replace") if length else ""
+            try:
+                backup = cfgfile.write(inst, which, text)
+                self._send(200, ("gespeichert%s" % ((" (Sicherung: %s)" % os.path.basename(backup))
+                                                   if backup else "")).encode())
+            except ValueError as exc:
                 self._send(200, ("Fehler: %s" % exc).encode())
-                return
-            inst.write_ini()
-            self._send(200, ("Instanz '%s' angelegt - Port %d, RCON %d\nJetzt 'Installieren' druecken."
-                             % (inst.name, inst.port, inst.rcon_port)).encode())
             return
 
-        if path == "/api/mods/key":
-            i18n.put("curseforge_key", q.get("key", [""])[0].strip())
-            self._send(200, b"ok")
-            return
-
-        # Fehlermeldung abschicken: ohne Instanzbezug, sonst geht sie vom Dashboard aus nicht raus
-        if path == "/api/report":
-            laenge = int(self.headers.get("Content-Length") or 0)
-            roh = self.rfile.read(laenge).decode("utf-8", "replace") if laenge else "{}"
-            try:
-                daten = json.loads(roh) if roh.strip() else {}
-            except ValueError:
-                daten = {}
-            ergebnis = report_mod.senden(None, str(daten.get("text", "")),
-                                         str(daten.get("steps", "")))
-            plog.write("Fehlermeldung: " + ("gesendet" if ergebnis.get("ok")
-                                             else "nicht gesendet (%s)" % ergebnis.get("fehler")))
-            self._json(ergebnis)
-            return
-
-        inst = self._inst(q)
-        if not inst:
-            self._send(404, b"keine Instanz")
-            return
-
-        if path == "/api/sftp":
-            from . import sftp as sftpmod
-
-            aktion = q.get("action", ["status"])[0]
-            if aktion in ("an", "neu"):
-                if aktion == "neu":
-                    inst.sftp_password = sftpmod.generate_password()
-                daten = sftpmod.setze_zugang(inst)
-                registry.save(inst)
-                ok, meldung = sftpmod.ensure_service()
-                self._json({"ok": True,
-                            "info": ("SFTP aktiviert - " if ok else "SFTP eingetragen, Dienst nicht gestartet: ") + meldung,
-                            **daten})
-                return
-            if aktion == "aus":
-                inst.sftp_enabled = False
-                registry.save(inst)
-                self._json({"ok": True, "info": "SFTP deaktiviert"})
-                return
-            self._json({
-                "ok": True,
-                "enabled": bool(inst.sftp_enabled),
-                "verfuegbar": sftpmod.verfuegbar(),
-                "user": inst.sftp_user or sftpmod.default_user(inst),
-                "port": inst.sftp_port or sftpmod.port_for(inst),
-                # Anzeige im Reiter "Dateien": die Oberflaeche ist ohnehin token-geschuetzt
-                "password": inst.sftp_password or "",
-            })
-            return
-
+    def _post_files(self, path: str, q: dict) -> None:
+        """Dateiverwaltung: lesen, speichern, hochladen, herunterladen, umbenennen, löschen."""
         if path.startswith("/api/files/"):
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             from . import files as filesmod
 
             aktion = path.rsplit("/", 1)[-1]
@@ -3938,7 +4036,16 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(400, str(exc).encode())
                 return
 
+            return
+
+    def _post_install(self, path: str, q: dict) -> None:
+        """Server-Installation starten."""
         if path == "/api/install":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             if inst.name in INSTALLS:
                 self._send(200, b"Installation laeuft bereits")
                 return
@@ -3948,152 +4055,111 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, ("Installation gestartet: %s\nDauer je nach Leitung 10-30 Minuten.%s"
                              % (inst.directory, hinweis)).encode())
             return
-        if path == "/api/asaapi":
-            if inst.game != "ark":
-                self._send(200, "AsaApi gibt es nur fuer ARK: Survival Ascended".encode())
-                return
-            if q.get("enabled", [""])[0] in ("0", "1"):
-                an = q.get("enabled", [""])[0] == "1"
-                if an and not os.path.exists(inst.loader_exe):
-                    self._send(200, "AsaApi ist nicht installiert - Dateien fehlen".encode())
-                    return
-                inst.asaapi = an
-                registry.save(inst)
-                self._send(200, ("AsaApi %s - Server neu starten, damit es greift."
-                                 % ("aktiv" if an else "aus (Start ohne Plugins)")).encode())
-                return
-            if inst.name in ACTIONS:
-                self._send(409, b"Es laeuft bereits eine Aktion fuer diese Instanz")
+
+    def _post_instance_admin(self, path: str, q: dict) -> None:
+        """Instanz löschen, Test-Benachrichtigung."""
+        if path == "/api/instance/delete":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
                 return
 
-            def _asaapi() -> None:
-                _log_step(inst, "asaapi: Installation angefordert")
-                ACTIONS[inst.name] = "asaapi"
-                try:
-                    res = installer.install_asaapi(
-                        inst, log=lambda m: _log_step(inst, "asaapi: %s" % m))
-                    if res.get("ok"):
-                        inst.asaapi = True
-                        registry.save(inst)
-                        _log_step(inst, "asaapi: %s installiert - Start ueber AsaApiLoader.exe "
-                                        "(Neustart noetig)" % res.get("tag", ""))
-                    else:
-                        _log_step(inst, "asaapi fehlgeschlagen: %s" % res.get("error", "?"))
-                except Exception as exc:  # noqa: BLE001 - Grund muss sichtbar werden
-                    _log_step(inst, "asaapi fehlgeschlagen: %s" % exc)
-                finally:
-                    ACTIONS.pop(inst.name, None)
-
-            threading.Thread(target=_asaapi, daemon=True).start()
-            self._json({"ok": True, "info": "AsaApi-Installation gestartet"})
-            return
-        if (path == "/api/start") and runner.is_running(inst):
-            self._json({"ok": True, "info": "laeuft bereits"})
-            return
-        if path in ("/api/start", "/api/restart", "/api/update"):
-            def _act() -> None:
-                _log_step(inst, "%s angefordert" % path.split("/")[-1])
-                ACTIONS[inst.name] = path.rsplit("/", 1)[-1]
-                try:
-                    if path == "/api/start":
-                        _log_step(inst, "start: PID %s" % runner.start(inst))
-                    elif path == "/api/restart":
-                        _log_step(inst, "restart: %s" % runner.restart(inst))
-                    else:
-                        _log_step(inst, "update: %s" % runner.update_installed(inst))
-                except Exception as exc:  # noqa: BLE001 - der Grund muss sichtbar werden
-                    _log_step(inst, "%s fehlgeschlagen: %s" % (path.split("/")[-1], exc))
-                    supervisor.notify(inst, "%s fehlgeschlagen: %s" % (path.split("/")[-1], exc))
-                    supervisor.notify_event(inst, "Aktion fehlgeschlagen", str(exc)[:500], "error",
-                                            {"Instanz": inst.name})
-                finally:
-                    ACTIONS.pop(inst.name, None)
-            threading.Thread(target=_act, daemon=True).start()
-            self._json({"ok": True, "info": "%s ausgeloest" % path.split("/")[-1]})
-        elif path == "/api/stop":
-            def _stop() -> None:
-                _log_step(inst, "stop angefordert")
-                ACTIONS[inst.name] = "stop"
-                try:
-                    _log_step(inst, "stop: %s" % runner.stop(inst))
-                except Exception as exc:  # noqa: BLE001
-                    _log_step(inst, "stop fehlgeschlagen: %s" % exc)
-                finally:
-                    ACTIONS.pop(inst.name, None)
-            threading.Thread(target=_stop, daemon=True).start()
-            self._json({"ok": True, "info": "stop ausgeloest"})
-        elif path == "/api/rcon":
-            cmd = q.get("cmd", [""])[0]
-            try:
-                self._send(200, (rcon_cmd(inst, cmd) or "(keine Antwort)").encode())
-            except Exception as exc:  # noqa: BLE001
-                self._send(200, ("RCON-Fehler: %s" % exc).encode())
-        elif path == "/api/whitelist/add":
-            try:
-                wl.add_to_whitelist(inst, q.get("id", [""])[0])
-                self._send(200, ("%s auf die Whitelist gesetzt" % q.get("id", [""])[0]).encode())
-            except ValueError as exc:
-                self._send(200, ("Fehler: %s" % exc).encode())
-        elif path == "/api/whitelist/remove":
-            try:
-                wl.remove_from_whitelist(inst, q.get("id", [""])[0])
-                self._send(200, ("%s von der Whitelist entfernt" % q.get("id", [""])[0]).encode())
-            except ValueError as exc:
-                self._send(200, ("Fehler: %s" % exc).encode())
-        elif path == "/api/whitelist/enable":
-            on = q.get("on", ["0"])[0] == "1"
-            wl.set_enabled(inst, on)
-            self._send(200, ("Whitelist %s - Neustart noetig" % ("AN" if on else "AUS")).encode())
-        elif path == "/api/ban":
-            pid = q.get("id", [""])[0]
-            try:
-                out = rcon_cmd(inst, "BanPlayer %s" % pid)
-                wl.record_ban(inst, pid)
-                try:
-                    name = next((p.get("name", "") for p in players(inst) if p.get("steamid") == pid), "")
-                    bans.merken(inst, pid, name)
-                except Exception:            # noqa: BLE001 - Liste ist Beiwerk
-                    pass
-                self._send(200, ("%s: %s" % (pid, out or "gebannt")).encode())
-            except Exception as exc:  # noqa: BLE001
-                self._send(200, ("RCON-Fehler: %s" % exc).encode())
-        elif path == "/api/unban":
-            pid = q.get("id", [""])[0]
-            try:
-                out = rcon_cmd(inst, "UnbanPlayer %s" % pid)
-                wl.forget_ban(inst, pid)
-                self._send(200, ("%s: %s" % (pid, out or "entbannt")).encode())
-            except Exception as exc:  # noqa: BLE001
-                self._send(200, ("RCON-Fehler: %s" % exc).encode())
-        elif path == "/api/webhook":
-            url = q.get("url", [""])[0].strip()
-            if url and not url.startswith("https://"):
-                self._send(400, b"Webhook muss mit https:// beginnen")
-                return
-            inst.webhook_url = url
-            registry.save(inst)
-            self._send(200, ("ok").encode())
-            return
-        elif path == "/api/instance/delete":
             files = q.get("files", ["0"])[0] in ("1", "true", "yes")
             self._json(_delete_start(inst, files))
             return
-        elif path == "/api/notify/test":
-            url = q.get("url", [""])[0].strip() or inst.webhook_url
-            result = notify_mod.test(inst, url)
-            self._json(result)
+
+    def _post_instance_create(self, path: str, q: dict) -> None:
+        """neue Instanz anlegen."""
+        if path == "/api/instances":
+            port = q.get("port", [""])[0]
+            try:
+                inst = registry.create(
+                    q.get("name", [""])[0].strip(),
+                    q.get("map", ["Ragnarok_WP"])[0],
+                    int(port) if port.isdigit() else None,
+                    q.get("session", [""])[0],
+                    game=q.get("game", ["ark"])[0],
+                )
+            except (ValueError, RuntimeError) as exc:
+                self._send(200, ("Fehler: %s" % exc).encode())
+                return
+            inst.write_ini()
+            self._send(200, ("Instanz '%s' angelegt - Port %d, RCON %d\nJetzt 'Installieren' druecken."
+                             % (inst.name, inst.port, inst.rcon_port)).encode())
             return
-        elif path == "/api/mods/refresh":
+
+
+    def _post_mods(self, path: str, q: dict) -> None:
+        """Mods: hinzufügen, entfernen, sortieren, anpinnen, Metadaten."""
+        if path == "/api/mods/uninstall":
+            inst_m = self._inst(q)
+            schluessel = q.get("id", [""])[0].strip()
+            if inst_m is None or not schluessel:
+                self._send(400, b"Instanz oder Mod fehlt")
+                return
+            try:
+                self._send(200, _uninstall_mod(inst_m, schluessel).encode())
+            except (RuntimeError, OSError) as exc:
+                self._send(400, str(exc).encode())
+            return
+
+        if path == "/api/mods/nexuskey":
+            key = q.get("key", [""])[0].strip()
+            from .games.sv7dtd import SevenDaysProfile
+            SevenDaysProfile.set_nexus_key(key)
+            self._send(200, ("Nexus-Key gespeichert" if key else "Nexus-Key gelöscht").encode())
+            return
+
+        if path == "/api/mods/install":
+            inst_m = self._inst(q)
+            mid = q.get("id", [""])[0].strip()
+            if inst_m is None or not mid:
+                self._send(400, b"Instanz oder Mod-ID fehlt")
+                return
+            try:
+                msg = inst_m.profile.mods_install(inst_m, mid, log=lambda m: None)
+                if inst_m.game == "arkse":          # Mod-Liste steht in der Instanz-Config
+                    registry.save(inst_m)
+                    inst_m.write_ini()
+                self._send(200, msg.encode())
+            except Exception as exc:              # noqa: BLE001 - Fehler an die UI
+                self._send(400, str(exc).encode())
+            return
+
+        if path == "/api/mods/key":
+            i18n.put("curseforge_key", q.get("key", [""])[0].strip())
+            self._send(200, b"ok")
+            return
+
+        # Fehlermeldung abschicken: ohne Instanzbezug, sonst geht sie vom Dashboard aus nicht raus
+        if path == "/api/mods/refresh":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             ids = [m["id"] for m in modlib.list_all(inst)["active"] + modlib.list_all(inst)["inactive"]]
             self._json(modlib.refresh_meta(ids))
-        elif path == "/api/mods/add":
+            return
+        if path == "/api/mods/add":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             try:
                 modlib.add_mod(inst, q.get("id", [""])[0])
                 self._send(200, ("Mod %s eingetragen. Server neu starten, damit er sie laedt."
                                  % q.get("id", [""])[0]).encode())
             except ValueError as exc:
                 self._send(200, ("Fehler: %s" % exc).encode())
-        elif path == "/api/mods/set":
+            return
+        if path == "/api/mods/set":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             if inst.game != "ark":
                 self._send(200, b"Mod-IDs gibt es nur fuer ARK: Survival Ascended")
                 return
@@ -4106,16 +4172,28 @@ class Handler(BaseHTTPRequestHandler):
             modlib.set_mods(inst, ids)
             self._send(200, ("%d Mod-ID(s) eingetragen - Server neu starten, damit er sie laedt."
                              % len({int(i) for i in ids})).encode())
-        elif path == "/api/mods/move":
+            return
+        if path == "/api/mods/move":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             if inst.game != "ark":
                 self._send(200, b"Mod-Reihenfolge gibt es nur fuer ARK: Survival Ascended")
                 return
             try:
                 modlib.move(inst, q.get("id", [""])[0], int(q.get("delta", ["0"])[0] or 0))
-                self._send(200, "ok".encode())
+                self._send(200, b"ok")
             except (ValueError, TypeError) as exc:
                 self._send(400, ("Fehler: %s" % exc).encode())
-        elif path == "/api/mods/order":
+            return
+        if path == "/api/mods/order":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             if inst.game != "ark":
                 self._send(200, b"Mod-Reihenfolge gibt es nur fuer ARK: Survival Ascended")
                 return
@@ -4123,10 +4201,16 @@ class Handler(BaseHTTPRequestHandler):
             ids = [t for t in re.split(r"[,;\s]+", roh) if t]
             try:
                 modlib.reorder(inst, ids)
-                self._send(200, "ok".encode())
+                self._send(200, b"ok")
             except (ValueError, TypeError) as exc:
                 self._send(400, ("Fehler: %s" % exc).encode())
-        elif path == "/api/mods/pin":
+            return
+        if path == "/api/mods/pin":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             if inst.game != "ark":
                 self._send(200, b"Mod-Reihenfolge gibt es nur fuer ARK: Survival Ascended")
                 return
@@ -4137,164 +4221,86 @@ class Handler(BaseHTTPRequestHandler):
                                                  "bleibt jetzt oben" if on else "wieder frei")).encode())
             except (ValueError, TypeError) as exc:
                 self._send(400, ("Fehler: %s" % exc).encode())
-        elif path == "/api/mods/remove":
+            return
+        if path == "/api/mods/remove":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             modlib.remove_mod(inst, q.get("id", [""])[0])
             self._send(200, ("Mod %s aus der Liste entfernt." % q.get("id", [""])[0]).encode())
-        elif path == "/api/mods/delete-files":
+            return
+        if path == "/api/mods/delete-files":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             ok = modlib.remove_folder(inst, q.get("id", [""])[0])
-            self._send(200, (("Dateien geloescht." if ok else "Keine Dateien gefunden.")).encode())
-        elif path == "/api/snapshot":
-            try:
-                info = snap.create(inst)
-                self._send(200, ("Snapshot erstellt: %s (%.1f GB)" % (info["name"], info["size_gb"])).encode())
-            except Exception as exc:  # noqa: BLE001
-                self._send(200, ("Snapshot-Fehler: %s" % exc).encode())
-        elif path == "/api/snapshot/restore":
-            try:
-                snapname = q.get("file", [""])[0] or q.get("snap", [""])[0]
-                self._send(200, snap.restore(inst, snapname).encode())
-            except Exception as exc:  # noqa: BLE001
-                self._send(200, ("Restore-Fehler: %s" % exc).encode())
-        elif path == "/api/snapshot/delete":
-            ok = snap.delete(inst, q.get("file", [""])[0] or q.get("snap", [""])[0])
-            self._send(200, (("geloescht" if ok else "nicht gefunden")).encode())
-        elif path == "/api/cluster":
-            inst.cluster_id = (q.get("cluster_id", [""])[0] or "").strip()[:64]
-            inst.cluster_dir = (q.get("cluster_dir", [""])[0] or "").strip()
-            inst.cluster_transfer_filtering = q.get("transfer_filtering", ["1"])[0] not in ("0", "false", "False")
-            registry.save(inst)
-            self._send(200, ("Cluster gespeichert - ID %s, Verzeichnis %s. Neustart noetig."
-                             % (inst.cluster_name, inst.cluster_path)).encode())
-        elif path == "/api/settings":
-            length = int(self.headers.get("Content-Length") or 0)
-            raw = self.rfile.read(length).decode("utf-8", "replace") if length else "[]"
-            try:
-                items = json.loads(raw)
-            except ValueError:
-                items = []
-            if inst.game != "ark":
-                changed = inst.profile.apply_settings(inst, items)
-                inst.save(os.path.expanduser("~/.config/polypanel/%s.json" % inst.name))
-                inst.write_ini()
-            else:
-                changed = 0
-                for item in items:
-                    try:
-                        cfgfile.set_value(inst, item["file"], item["section"], item["key"],
-                                          str(item.get("value", "")))
-                        changed += 1
-                    except (KeyError, TypeError):
-                        continue
-            plog.write("EINSTELLUNGEN %s: %d Werte empfangen, %d uebernommen"
-                       % (inst.name, len(items), changed))
-            live = [i for i in items if isinstance(i, dict) and i.get("file") == "live"]
-            if live:
-                text = ("%d Live-Regel(n) sofort gesetzt, %d Einstellung(en) in der Datei - "
-                        "wirksam nach Neustart" % (len(live), max(0, changed - len(live))))
-            else:
-                text = "%d Einstellung(en) gespeichert - wirksam nach Neustart" % changed
-            if changed < len(items):
-                # Nicht jede Zeile landet in der Datei (unbekannter Schluessel, ungueltiger
-                # Wert). Ohne Hinweis wirkt das wie "nichts passiert".
-                text += " · %d nicht uebernommen (Wert ungueltig oder Feld unbekannt)" % (len(items) - changed)
-            self._send(200, text.encode())
-        elif path == "/api/backup":
-            try:
-                info = bk.create(inst)
-                self._send(200, ("Backup erstellt: %s (%.1f MB)" % (info["file"], info["size_mb"])).encode())
-            except Exception as exc:  # noqa: BLE001
-                self._send(200, ("Backup-Fehler: %s" % exc).encode())
-        elif path == "/api/backup/restore":
-            fname = q.get("file", [""])[0]
-            try:
-                self._send(200, bk.restore(inst, fname).encode())
-            except Exception as exc:  # noqa: BLE001
-                self._send(200, ("Restore-Fehler: %s" % exc).encode())
-        elif path == "/api/backup/delete":
-            ok = bk.delete(inst, q.get("file", [""])[0])
-            self._send(200, (("geloescht" if ok else "nicht gefunden")).encode())
-        elif path == "/api/tasks":
-            length = int(self.headers.get("Content-Length") or 0)
-            raw = self.rfile.read(length).decode("utf-8", "replace") if length else "{}"
-            try:
-                payload = json.loads(raw)
-            except ValueError:
-                self._send(400, b"ungueltiges JSON")
+            self._send(200, ("Dateien geloescht." if ok else "Keine Dateien gefunden.").encode())
+            return
+
+    def _post_notify(self, path: str, q: dict) -> None:
+        """Benachrichtigungen: Webhook, Testnachricht."""
+        if path == "/api/webhook":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
                 return
-            tasks = payload.get("tasks") if isinstance(payload, dict) else None
-            if not isinstance(tasks, list):
-                self._send(400, b"tasks fehlt")
+
+            url = q.get("url", [""])[0].strip()
+            if url and not url.startswith("https://"):
+                self._send(400, b"Webhook muss mit https:// beginnen")
                 return
-            clean = []
-            for item in tasks[:50]:
-                if not isinstance(item, dict):
-                    continue
-                action = str(item.get("action") or "").strip()
-                if action not in supervisor.Supervisor.TASK_ACTIONS:
-                    continue
-                tm = str(item.get("time") or "").strip()
-                if not re.match(r"^([01]\d|2[0-3]):[0-5]\d$", tm):
-                    continue
-                days = [int(d) for d in (item.get("days") or []) if str(d).isdigit() and 1 <= int(d) <= 7]
-                clean.append({
-                    "id": str(item.get("id") or "")[:32] or "t%d-%d" % (int(time.time() * 1000), len(clean)),
-                    "action": action,
-                    "time": tm,
-                    "days": sorted(set(days)),
-                    "arg": str(item.get("arg") or "")[:300],
-                    "on": bool(item.get("on", True)),
-                })
-            inst.tasks = clean
+            inst.webhook_url = url
             registry.save(inst)
-            self._json({"ok": True, "tasks": clean})
-        elif path == "/api/schedule":
-            def _times(key: str) -> list[str]:
-                raw = q.get(key, [""])[0]
-                return [t.strip() for t in raw.split(",") if t.strip()]
-            if "restart" in q:
-                inst.restart_times = _times("restart")
-            if "warn" in q and q["warn"][0].isdigit():
-                inst.warn_minutes = int(q["warn"][0])
-            if "keep" in q and q["keep"][0].isdigit():
-                inst.backups_keep = int(q["keep"][0])
-            if "snaptimes" in q:
-                inst.snapshot_times = _times("snaptimes")
-            if "snapkeep" in q and q["snapkeep"][0].isdigit():
-                inst.snapshot_keep = max(1, min(20, int(q["snapkeep"][0])))
-            registry.save(inst)
-            self._send(200, ("Zeitplan gespeichert: Neustart %s | Backup %s | Vorwarnung %d min"
-                             % (", ".join(inst.restart_times) or "-",
-                                ", ".join(inst.backup_times) or "-", inst.warn_minutes)).encode())
-        elif path == "/api/config":
-            which = q.get("file", ["gus"])[0]
-            length = int(self.headers.get("Content-Length") or 0)
-            text = self.rfile.read(length).decode("utf-8", "replace") if length else ""
-            try:
-                backup = cfgfile.write(inst, which, text)
-                self._send(200, ("gespeichert%s" % ((" (Sicherung: %s)" % os.path.basename(backup))
-                                                   if backup else "")).encode())
-            except ValueError as exc:
-                self._send(200, ("Fehler: %s" % exc).encode())
-        elif path == "/api/lang":
+            self._send(200, (b"ok"))
+            return
+        if path == "/api/notify/test":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            url = q.get("url", [""])[0].strip() or inst.webhook_url
+            result = notify_mod.test(inst, url)
+            self._json(result)
+            return
+
+    def _post_panel(self, path: str, q: dict) -> None:
+        """Panel selbst: Neustart, Sprache."""
+        if path == "/api/panel/restart":
+            from . import selfupdate
+
+            # Auftrag an systemd, nicht selbst neu starten: der Timer-Thread gehoert zu diesem
+            # Prozess und wuerde mit ihm beendet - systemd fuehrt den Job trotzdem aus.
+            threading.Timer(1.0, lambda: selfupdate.restart_service(no_block=True)).start()
+            self._json({"ok": True, "info": "Neustart ausgeloest"})
+            return
+
+        if path == "/api/lang":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             value = q.get("set", [""])[0].lower()
             try:
                 i18n.set_lang(value)
                 self._send(200, ("lang=%s" % value).encode())
             except ValueError:
                 self._send(400, b"unbekannte Sprache")
-        elif path == "/api/command":
-            entry = cmdreg.by_id(q.get("id", [""])[0])
-            if not entry:
-                self._send(400, b"unbekannter Befehl")
+            return
+
+    def _post_players(self, path: str, q: dict) -> None:
+        """Spieleraktionen: Kick, Ban, Item geben."""
+        if path == "/api/player/action":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
                 return
-            values = {name: q.get(name, [""])[0] for name, _qq, _dd in entry["args"]}
-            cmd = cmdreg.build(entry["id"], values) or ""
-            try:
-                out = rcon_cmd(inst, cmd)
-                self._send(200, ("$ %s\n%s" % (cmd, out or "(keine Antwort)")).encode())
-            except Exception as exc:  # noqa: BLE001
-                self._send(200, ("$ %s\nRCON-Fehler: %s" % (cmd, exc)).encode())
-        elif path == "/api/player/action":
+
             steamid = q.get("steamid", [""])[0]
             action = q.get("action", [""])[0]
             pname = q.get("pname", [""])[0]
@@ -4320,7 +4326,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, ("%s (Liste nicht gespeichert: %s)" % (antwort, exc)).encode())
                 return
             self._send(200, antwort.encode())
-        elif path == "/api/player/give":
+            return
+        if path == "/api/player/give":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
             steamid = q.get("steamid", [""])[0]
             bp = q.get("bp", [""])[0]
             qty = q.get("qty", ["1"])[0]
@@ -4374,7 +4386,7 @@ class Handler(BaseHTTPRequestHandler):
             if dauerhaft:
                 steamid = dauerhaft
             else:
-                self._send(200, ("Keine dauerhafte Spieler-ID gefunden — Gegenstand nicht "
+                self._send(200, ("Keine dauerhafte Spieler-ID gefunden - Gegenstand nicht "
                                  "geschickt (%s). Der Spieler muss einmal gespeichert sein "
                                  "(Join + Autosave)." % playerids.diagnose(inst)).encode())
                 return
@@ -4382,10 +4394,334 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, rcon_cmd(inst, "GiveItemToPlayer %s %s %s 0 0" % (steamid, bp, qty)).encode())
             except Exception as exc:  # noqa: BLE001
                 self._send(200, ("RCON-Fehler: %s" % exc).encode())
-        else:
-            self._send(404, b"unbekannt")
+            return
+
+    def _post_report(self, path: str, q: dict) -> None:
+        """Fehlerbericht."""
+        if path == "/api/report":
+            laenge = int(self.headers.get("Content-Length") or 0)
+            roh = self.rfile.read(laenge).decode("utf-8", "replace") if laenge else "{}"
+            try:
+                daten = json.loads(roh) if roh.strip() else {}
+            except ValueError:
+                daten = {}
+            ergebnis = report_mod.senden(None, str(daten.get("text", "")),
+                                         str(daten.get("steps", "")))
+            plog.write("Fehlermeldung: " + ("gesendet" if ergebnis.get("ok")
+                                             else "nicht gesendet (%s)" % ergebnis.get("fehler")))
+            self._json(ergebnis)
+            return
 
 
+    def _post_schedule(self, path: str, q: dict) -> None:
+        """Zeitplan und wiederkehrende Aufgaben."""
+        if path == "/api/tasks":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length).decode("utf-8", "replace") if length else "{}"
+            try:
+                payload = json.loads(raw)
+            except ValueError:
+                self._send(400, b"ungueltiges JSON")
+                return
+            tasks = payload.get("tasks") if isinstance(payload, dict) else None
+            if not isinstance(tasks, list):
+                self._send(400, b"tasks fehlt")
+                return
+            clean = []
+            for item in tasks[:50]:
+                if not isinstance(item, dict):
+                    continue
+                action = str(item.get("action") or "").strip()
+                if action not in supervisor.Supervisor.TASK_ACTIONS:
+                    continue
+                tm = str(item.get("time") or "").strip()
+                if not re.match(r"^([01]\d|2[0-3]):[0-5]\d$", tm):
+                    continue
+                days = [int(d) for d in (item.get("days") or []) if str(d).isdigit() and 1 <= int(d) <= 7]
+                clean.append({
+                    "id": str(item.get("id") or "")[:32] or "t%d-%d" % (int(time.time() * 1000), len(clean)),
+                    "action": action,
+                    "time": tm,
+                    "days": sorted(set(days)),
+                    "arg": str(item.get("arg") or "")[:300],
+                    "on": bool(item.get("on", True)),
+                })
+            inst.tasks = clean
+            registry.save(inst)
+            self._json({"ok": True, "tasks": clean})
+            return
+        if path == "/api/schedule":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            def _times(key: str) -> list[str]:
+                raw = q.get(key, [""])[0]
+                return [t.strip() for t in raw.split(",") if t.strip()]
+            if "restart" in q:
+                inst.restart_times = _times("restart")
+            if "warn" in q and q["warn"][0].isdigit():
+                inst.warn_minutes = int(q["warn"][0])
+            if "keep" in q and q["keep"][0].isdigit():
+                inst.backups_keep = int(q["keep"][0])
+            if "snaptimes" in q:
+                inst.snapshot_times = _times("snaptimes")
+            if "snapkeep" in q and q["snapkeep"][0].isdigit():
+                inst.snapshot_keep = max(1, min(20, int(q["snapkeep"][0])))
+            registry.save(inst)
+            self._send(200, ("Zeitplan gespeichert: Neustart %s | Backup %s | Vorwarnung %d min"
+                             % (", ".join(inst.restart_times) or "-",
+                                ", ".join(inst.backup_times) or "-", inst.warn_minutes)).encode())
+            return
+
+    def _post_selfupdate(self, path: str, q: dict) -> None:
+        """Selbst-Update einspielen."""
+        if path == "/api/selfupdate":
+            from . import selfupdate
+
+            # synchron einspielen, damit die Oberflaeche Erfolg oder Fehler zeigen kann
+            result = selfupdate.apply()
+            if result.get("ok"):
+                threading.Timer(1.0, selfupdate.restart_service).start()
+            self._json(result)
+            return
+
+
+    def _post_server(self, path: str, q: dict) -> None:
+        """Start, Stopp, Neustart, Update, RCON, freie Befehle."""
+        if path in ("/api/start", "/api/restart", "/api/update"):
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            def _act() -> None:
+                _log_step(inst, "%s angefordert" % path.split("/")[-1])
+                ACTIONS[inst.name] = path.rsplit("/", 1)[-1]
+                try:
+                    if path == "/api/start":
+                        _log_step(inst, "start: PID %s" % runner.start(inst))
+                    elif path == "/api/restart":
+                        _log_step(inst, "restart: %s" % runner.restart(inst))
+                    else:
+                        _log_step(inst, "update: %s" % runner.update_installed(inst))
+                except Exception as exc:  # noqa: BLE001 - der Grund muss sichtbar werden
+                    _log_step(inst, "%s fehlgeschlagen: %s" % (path.split("/")[-1], exc))
+                    supervisor.notify(inst, "%s fehlgeschlagen: %s" % (path.split("/")[-1], exc))
+                    supervisor.notify_event(inst, "Aktion fehlgeschlagen", str(exc)[:500], "error",
+                                            {"Instanz": inst.name})
+                finally:
+                    ACTIONS.pop(inst.name, None)
+            threading.Thread(target=_act, daemon=True).start()
+            self._json({"ok": True, "info": "%s ausgeloest" % path.split("/")[-1]})
+            return
+        if path == "/api/stop":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            def _stop() -> None:
+                _log_step(inst, "stop angefordert")
+                ACTIONS[inst.name] = "stop"
+                try:
+                    _log_step(inst, "stop: %s" % runner.stop(inst))
+                except Exception as exc:  # noqa: BLE001
+                    _log_step(inst, "stop fehlgeschlagen: %s" % exc)
+                finally:
+                    ACTIONS.pop(inst.name, None)
+            threading.Thread(target=_stop, daemon=True).start()
+            self._json({"ok": True, "info": "stop ausgeloest"})
+            return
+        if path == "/api/rcon":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            cmd = q.get("cmd", [""])[0]
+            try:
+                self._send(200, (rcon_cmd(inst, cmd) or "(keine Antwort)").encode())
+            except Exception as exc:  # noqa: BLE001
+                self._send(200, ("RCON-Fehler: %s" % exc).encode())
+            return
+        if path == "/api/command":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            entry = cmdreg.by_id(q.get("id", [""])[0])
+            if not entry:
+                self._send(400, b"unbekannter Befehl")
+                return
+            values = {name: q.get(name, [""])[0] for name, _qq, _dd in entry["args"]}
+            cmd = cmdreg.build(entry["id"], values) or ""
+            try:
+                out = rcon_cmd(inst, cmd)
+                self._send(200, ("$ %s\n%s" % (cmd, out or "(keine Antwort)")).encode())
+            except Exception as exc:  # noqa: BLE001
+                self._send(200, ("$ %s\nRCON-Fehler: %s" % (cmd, exc)).encode())
+            return
+
+    def _post_settings(self, path: str, q: dict) -> None:
+        """Instanz-Einstellungen: Ports, Passwörter, Automatik."""
+        if path == "/api/settings":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length).decode("utf-8", "replace") if length else "[]"
+            try:
+                items = json.loads(raw)
+            except ValueError:
+                items = []
+            if inst.game != "ark":
+                changed = inst.profile.apply_settings(inst, items)
+                inst.save(os.path.expanduser("~/.config/polypanel/%s.json" % inst.name))
+                inst.write_ini()
+            else:
+                changed = 0
+                for item in items:
+                    try:
+                        cfgfile.set_value(inst, item["file"], item["section"], item["key"],
+                                          str(item.get("value", "")))
+                        changed += 1
+                    except (KeyError, TypeError):
+                        continue
+            plog.write("EINSTELLUNGEN %s: %d Werte empfangen, %d uebernommen"
+                       % (inst.name, len(items), changed))
+            live = [i for i in items if isinstance(i, dict) and i.get("file") == "live"]
+            if live:
+                text = ("%d Live-Regel(n) sofort gesetzt, %d Einstellung(en) in der Datei - "
+                        "wirksam nach Neustart" % (len(live), max(0, changed - len(live))))
+            else:
+                text = "%d Einstellung(en) gespeichert - wirksam nach Neustart" % changed
+            if changed < len(items):
+                # Nicht jede Zeile landet in der Datei (unbekannter Schluessel, ungueltiger
+                # Wert). Ohne Hinweis wirkt das wie "nichts passiert".
+                text += " · %d nicht uebernommen (Wert ungueltig oder Feld unbekannt)" % (len(items) - changed)
+            self._send(200, text.encode())
+            return
+
+    def _post_sftp(self, path: str, q: dict) -> None:
+        """SFTP-Zugang."""
+        if path == "/api/sftp":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            from . import sftp as sftpmod
+
+            aktion = q.get("action", ["status"])[0]
+            if aktion in ("an", "neu"):
+                if aktion == "neu":
+                    inst.sftp_password = sftpmod.generate_password()
+                daten = sftpmod.setze_zugang(inst)
+                registry.save(inst)
+                ok, meldung = sftpmod.ensure_service()
+                self._json({"ok": True,
+                            "info": ("SFTP aktiviert - " if ok else "SFTP eingetragen, Dienst nicht gestartet: ") + meldung,
+                            **daten})
+                return
+            if aktion == "aus":
+                inst.sftp_enabled = False
+                registry.save(inst)
+                self._json({"ok": True, "info": "SFTP deaktiviert"})
+                return
+            self._json({
+                "ok": True,
+                "enabled": bool(inst.sftp_enabled),
+                "verfuegbar": sftpmod.verfuegbar(),
+                "user": inst.sftp_user or sftpmod.default_user(inst),
+                "port": inst.sftp_port or sftpmod.port_for(inst),
+                # Anzeige im Reiter "Dateien": die Oberflaeche ist ohnehin token-geschuetzt
+                "password": inst.sftp_password or "",
+            })
+            return
+
+
+    def _post_snapshots(self, path: str, q: dict) -> None:
+        """Snapshots erstellen, zurückholen, löschen."""
+        if path == "/api/snapshot":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            try:
+                info = snap.create(inst)
+                self._send(200, ("Snapshot erstellt: %s (%.1f GB)" % (info["name"], info["size_gb"])).encode())
+            except Exception as exc:  # noqa: BLE001
+                self._send(200, ("Snapshot-Fehler: %s" % exc).encode())
+            return
+        if path == "/api/snapshot/restore":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            try:
+                snapname = q.get("file", [""])[0] or q.get("snap", [""])[0]
+                self._send(200, snap.restore(inst, snapname).encode())
+            except Exception as exc:  # noqa: BLE001
+                self._send(200, ("Restore-Fehler: %s" % exc).encode())
+            return
+        if path == "/api/snapshot/delete":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            ok = snap.delete(inst, q.get("file", [""])[0] or q.get("snap", [""])[0])
+            self._send(200, ("geloescht" if ok else "nicht gefunden").encode())
+            return
+
+    def _post_whitelist(self, path: str, q: dict) -> None:
+        """Whitelist pflegen."""
+        if path == "/api/whitelist/add":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            try:
+                wl.add_to_whitelist(inst, q.get("id", [""])[0])
+                self._send(200, ("%s auf die Whitelist gesetzt" % q.get("id", [""])[0]).encode())
+            except ValueError as exc:
+                self._send(200, ("Fehler: %s" % exc).encode())
+            return
+        if path == "/api/whitelist/remove":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            try:
+                wl.remove_from_whitelist(inst, q.get("id", [""])[0])
+                self._send(200, ("%s von der Whitelist entfernt" % q.get("id", [""])[0]).encode())
+            except ValueError as exc:
+                self._send(200, ("Fehler: %s" % exc).encode())
+            return
+        if path == "/api/whitelist/enable":
+            inst = self._inst(q)
+            if not inst:
+                self._send(404, b"keine Instanz")
+                return
+
+            on = q.get("on", ["0"])[0] == "1"
+            wl.set_enabled(inst, on)
+            self._send(200, ("Whitelist %s - Neustart noetig" % ("AN" if on else "AUS")).encode())
+            return
 def serve(host: str = "127.0.0.1", port: int = 8790,
           cert: str = "", key: str = "") -> None:
     srv = ThreadingHTTPServer((host, port), Handler)

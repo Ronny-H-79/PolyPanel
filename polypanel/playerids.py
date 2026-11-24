@@ -1,6 +1,6 @@
 """Dauerhafte Spieler-IDs (ARKID) einer Instanz ermitteln.
 
-Warum: `GiveItemToPlayer` braucht die **dauerhafte Spieler-ID** (ARKID, z. B. 840709058) —
+Warum: `GiveItemToPlayer` braucht die **dauerhafte Spieler-ID** (ARKID, z. B. 840709058) -
 nicht die EOS-/Steam-ID aus `ListPlayers` (00023634c152…). Mit der falschen ID meldet RCON
 trotzdem „ok", im Inventar landet aber nichts.
 

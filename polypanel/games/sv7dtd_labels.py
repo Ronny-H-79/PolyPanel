@@ -7,7 +7,6 @@ LABELS: dict[str, tuple[str, str]] = {
     "ServerWebsiteURL": ("Website-URL", "Link, der im Serverbrowser angezeigt wird"),
     "ServerPassword": ("Server-Passwort", "Passwort fuer den Beitritt, leer = offen"),
     "ServerLoginConfirmationText": ("Begruessungstext beim Beitritt", "wird beim Verbinden angezeigt"),
-    "Region": ("Region", "Region fuer den Serverbrowser (z. B. Europe)"),
     "Language": ("Sprache", "Sprache des Servers, z. B. English/German"),
     "ServerVisibility": ("Sichtbarkeit", "2 = oeffentlich, 1 = nur Freunde, 0 = privat"),
     "ServerDisabledNetworkProtocols": ("Deaktivierte Netzwerkprotokolle", "kommagetrennt, Standard SteamNetworking"),

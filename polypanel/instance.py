@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
 
 from . import games
 
@@ -253,7 +253,7 @@ class Instance:
             json.dump(asdict(self), fh, indent=2, ensure_ascii=False)
 
     @classmethod
-    def load(cls, path: str) -> "Instance":
+    def load(cls, path: str) -> Instance:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
         known = {f for f in cls.__dataclass_fields__}  # type: ignore[attr-defined]

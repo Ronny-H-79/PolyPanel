@@ -6,12 +6,8 @@ import json
 import os
 import sys
 
+from . import games, i18n, runner
 from .instance import Instance
-from . import games
-from . import i18n
-from . import runner
-from .rcon import RconClient
-
 from .paths import CONF_DIR
 
 
@@ -133,7 +129,6 @@ def cmd_supervise(args: argparse.Namespace) -> None:
 
     from . import registry
     from .supervisor import Supervisor
-    from .i18n import t
 
     if getattr(args, "all", False):
         names = registry.names()
@@ -150,7 +145,6 @@ def cmd_supervise(args: argparse.Namespace) -> None:
                 _time.sleep(3600)
         except KeyboardInterrupt:
             return
-    from .supervisor import Supervisor as _S
     inst = load(args.name)
     if args.restart_times is not None:
         inst.restart_times = [t.strip() for t in args.restart_times.split(",") if t.strip()]
@@ -199,8 +193,9 @@ def cmd_url(args: argparse.Namespace) -> None:
     adresse = "http://%s:%d/?token=%s" % (host, args.port, token())
     print(adresse)
     try:                                  # Adresse mitschreiben, damit sie nicht verloren geht
-        from .paths import URL_PATH
         import os as _os
+
+        from .paths import URL_PATH
         _os.makedirs(_os.path.dirname(URL_PATH), exist_ok=True)
         with open(_os.open(URL_PATH, _os.O_CREAT | _os.O_TRUNC | _os.O_WRONLY, 0o600), "w") as _fh:
             _fh.write(adresse + "\n")
@@ -232,7 +227,6 @@ def cmd_url(args: argparse.Namespace) -> None:
 
 def cmd_token(args: argparse.Namespace) -> None:
     """Nur den Web-Token ausgeben - fuer den Fall, dass die Adresse verloren ging."""
-    from .i18n import t
     from .webui import TOKEN_PATH, token
 
     tok = token()
@@ -246,6 +240,7 @@ def cmd_token(args: argparse.Namespace) -> None:
 def cmd_open(args: argparse.Namespace) -> None:
     """Web-Adresse mit Token im Standardbrowser oeffnen."""
     import webbrowser
+
     from .webui import token
     url = "http://%s:%d/?token=%s" % (args.host, args.port, token())
     print(url)
@@ -270,7 +265,6 @@ def cmd_proxy(args: argparse.Namespace) -> None:
     from . import proxy
     from .i18n import t
 
-    from . import i18n
     domain = args.domain or i18n.domain()
     if not domain:
         sys.exit(t("cli.domain_none"))
@@ -314,7 +308,7 @@ def cmd_web(args: argparse.Namespace) -> None:
             print()
             print("  ! %s" % t("cli.port_busy", port=args.port))
             print("  %s" % t("cli.port_busy_hint", port=args.port, alt=args.port + 1))
-            raise SystemExit(1)
+            raise SystemExit(1) from None
         raise
 
 
@@ -395,7 +389,7 @@ def cmd_wizard(args: argparse.Namespace) -> None:
         sys.exit("Instanz '%s' existiert bereits" % name)
 
     print("\n" + t("wiz.maps"))
-    for idx, (mid, label) in enumerate(registry.MAPS, 1):
+    for idx, (_mid, label) in enumerate(registry.MAPS, 1):
         print("  %2d) %s" % (idx, label))
     choice = input(t("wiz.map", d=1) + " ").strip() or "1"
     try:

@@ -7,9 +7,9 @@ import subprocess
 import time
 from datetime import datetime
 
-from .instance import Instance
 from . import notify as notify_mod
 from . import runner
+from .instance import Instance
 
 
 def _port_open(port: int, udp: bool = True) -> bool:
@@ -156,7 +156,6 @@ class Supervisor:
         return due
 
     def _rcon(self, command: str) -> str:
-        from .rcon import RconClient
         with self.inst.control(timeout=10) as rc:
             return rc.command(command, timeout=15)
 
@@ -191,7 +190,6 @@ class Supervisor:
 
     def _broadcast(self, text: str) -> None:
         try:
-            from .rcon import RconClient
             with self.inst.control(timeout=10) as rc:
                 rc.command("Broadcast %s" % text, timeout=12)
             notify(self.inst, "Broadcast: %s" % text)

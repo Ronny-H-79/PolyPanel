@@ -18,8 +18,8 @@ import termios
 import threading
 import time
 
-from .instance import Instance
 from . import runner
+from .instance import Instance
 
 
 def _argv(inst: Instance) -> list[str]:
@@ -122,7 +122,7 @@ def main(name: str) -> int:
     while proc.poll() is None:
         try:
             conn, _ = srv.accept()
-        except socket.timeout:
+        except TimeoutError:
             continue
         except OSError:
             break

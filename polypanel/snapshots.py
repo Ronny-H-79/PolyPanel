@@ -9,8 +9,8 @@ import os
 import shutil
 import time
 
-from .instance import Instance
 from . import runner
+from .instance import Instance
 
 BASE = os.path.expanduser("~/polypanel-snapshots")
 IGNORE = shutil.ignore_patterns("Logs", ".runtime", ".trash", "Crashes", "*.log",
@@ -87,7 +87,7 @@ def restore(inst: Instance, name: str) -> str:
             os.replace(inst.directory, broken)
             steps.append("aktuelle Installation gesichert: %s" % os.path.basename(broken))
         except OSError as exc:
-            raise RuntimeError("konnte aktuelle Installation nicht beiseitelegen: %s" % exc)
+            raise RuntimeError("konnte aktuelle Installation nicht beiseitelegen: %s" % exc) from exc
 
         shutil.copytree(src, inst.directory, symlinks=True)
         steps.append("Snapshot eingespielt: %s" % os.path.basename(name))
