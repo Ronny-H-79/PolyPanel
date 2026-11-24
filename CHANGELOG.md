@@ -1,3 +1,25 @@
+## [0.62] — 2026-11-24
+
+### Behoben
+- **Streuklammer im Stylesheet.** Nach dem Umbau der Handy-Regeln blieb eine überzählige `}` in
+  den Basisstilen stehen; die Dateiliste verlor dadurch ihr `overflow-x` und schob die Seite auf
+  543 px. Regel sitzt jetzt im Handy-Block, die Seite bleibt bei 375 px.
+
+## [0.61] — 2026-11-24
+
+### Behoben
+- **Dateiliste schob die Seite in die Breite.** Die Tabelle mit 520 px Mindestbreite zwang die
+  ganze Seite auf 556 px, obwohl der Bildschirm 390 px hat — man musste die Seite seitlich
+  schieben. Abschnitte und Karten dürfen jetzt schrumpfen (`min-width:0`), die Tabelle scrollt
+  nur in ihrem eigenen Kasten.
+
+## [0.60] — 2026-11-24
+
+### Geändert
+- **Server-Log auf dem Handy lesbar.** Schrift von winzig auf 12 px, mehr Zeilenhöhe und ein
+  höherer Logkasten (58 vh), damit man nicht zoomen muss. Statusabzeichen in der Kopfzeile sind
+  etwas größer und besser zu treffen.
+
 ## [0.59] — 2026-11-24
 
 ### Geändert

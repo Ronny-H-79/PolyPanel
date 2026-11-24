@@ -224,11 +224,6 @@ a.fa:hover{opacity:1;border-color:var(--acc);background:rgba(37,230,164,.16)}
 a.fa.dl{color:var(--acc);border-color:rgba(37,230,164,.45)}
 a.fa.danger{color:#f06060;border-color:rgba(240,96,96,.35);background:rgba(240,96,96,.06)}
 a.fa.danger:hover{border-color:#f06060;background:rgba(240,96,96,.18)}
-
-}
-#dateiListe{overflow-x:auto}
-#dateiListe table{min-width:520px}
-@media (max-width:700px){ a.fa{min-width:34px;height:34px;font-size:16px} }
 .plTile{cursor:pointer}
 .plTile:hover b{color:var(--acc)}
 .plModal{display:none;position:fixed;inset:0;background:rgba(3,7,10,.78);z-index:60;
@@ -485,6 +480,15 @@ MOBILE_CSS = """
   #dateiFull{padding:8px}
   #dateiFull textarea{font-size:13px}
   h2{font-size:10px}
+  /* Grid-Elemente duerfen schrumpfen, sonst schiebt die Tabelle die Seite breit */
+  section,.card,main>section{min-width:0}
+  #dateiListe{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #dateiListe table{min-width:520px}
+  /* Log lesbar statt winzig */
+  #log{font-size:12px;line-height:1.5;height:58vh;min-height:320px;padding:8px}
+  pre{font-size:12px}
+  /* Kopfzeilen-Statusabzeichen etwas groesser antippbar */
+  header .badge{min-height:26px;display:inline-flex;align-items:center}
 }
 """
 

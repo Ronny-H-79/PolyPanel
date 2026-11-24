@@ -1,3 +1,24 @@
+## [0.62] — 2026-11-24
+
+### Fixed
+- **Stray brace in the stylesheet.** Reworking the mobile rules left an extra `}` in the base
+  styles; the file list lost its `overflow-x` and pushed the page to 543 px. The rule now sits in
+  the mobile block and the page stays at 375 px.
+
+## [0.61] — 2026-11-24
+
+### Fixed
+- **The file list pushed the page wider.** The 520 px minimum table width forced the whole page to
+  556 px on a 390 px screen, so you had to pan sideways. Sections and cards may shrink now
+  (`min-width:0`); the table scrolls inside its own box only.
+
+## [0.60] — 2026-11-24
+
+### Changed
+- **Readable server log on phones.** Font raised to 12 px with more line height and a taller log
+  box (58 vh) so you don't have to zoom. The status badges in the header are slightly larger and
+  easier to hit.
+
 ## [0.59] — 2026-11-24
 
 ### Changed
