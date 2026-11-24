@@ -1,3 +1,11 @@
+## [0.55] — 2026-11-24
+
+### Behoben
+- **Vollansicht lag im falschen Abschnitt.** Das Overlay stand im Übersichts-Reiter (der beim
+  Öffnen ausgeblendet ist) statt außerhalb der Tabs — dadurch blieb es unsichtbar, obwohl der
+  Inhalt geladen wurde. Es hängt jetzt direkt hinter `<main>` und deckt die Seite unabhängig vom
+  aktiven Reiter ab.
+
 ## [0.54] — 2026-11-24
 
 ### Neu

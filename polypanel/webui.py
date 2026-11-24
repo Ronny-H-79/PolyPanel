@@ -1164,18 +1164,6 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
       <div id="setupfill" style="height:100%;width:0%;background:linear-gradient(90deg,#2f81f7,#56d364);transition:width .6s"></div>
     </div>
 
-    <div id="dateiFull" role="dialog" aria-modal="true">
-      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <b id="dateiFullName"></b>
-        <span class="frow">
-          <button class="primary" onclick="dSaveFull()" data-t="files.save">Speichern</button>
-          <button onclick="dDownload(DATEI_FULL)">Herunterladen</button>
-          <button onclick="dFullClose()" data-t="files.close">Schliessen</button>
-        </span>
-      </div>
-      <textarea id="dateiFullText" spellcheck="false"></textarea>
-      <div class="meta" id="dateiFullMsg"></div>
-    </div>
     <div id="setuphint" style="color:var(--dim);font-size:12px;margin-bottom:8px">…</div>
     <pre id="setuplog" style="max-height:240px;overflow:auto">…</pre>
     <div class="row" style="margin-top:8px">
@@ -1382,6 +1370,18 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
 
 
 </main>
+    <div id="dateiFull" role="dialog" aria-modal="true">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b id="dateiFullName"></b>
+        <span class="frow">
+          <button class="primary" onclick="dSaveFull()" data-t="files.save">Speichern</button>
+          <button onclick="dDownload(DATEI_FULL)">Herunterladen</button>
+          <button onclick="dFullClose()" data-t="files.close">Schliessen</button>
+        </span>
+      </div>
+      <textarea id="dateiFullText" spellcheck="false"></textarea>
+      <div class="meta" id="dateiFullMsg"></div>
+    </div>
 <script>""" + BG_JS + """
 const NAME='__NAME__';
 // ---- Installationsfenster: Fortschritt, Hinweis und Log-Auszug

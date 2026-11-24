@@ -1,3 +1,10 @@
+## [0.55] — 2026-11-24
+
+### Fixed
+- **The full view sat in the wrong section.** The overlay lived inside the overview tab (hidden on
+  open) instead of outside the tabs, so it stayed invisible although the content loaded. It now
+  sits right after `<main>` and covers the page regardless of the active tab.
+
 ## [0.54] — 2026-11-24
 
 ### Added
