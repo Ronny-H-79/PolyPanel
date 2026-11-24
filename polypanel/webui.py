@@ -207,6 +207,20 @@ button.danger:hover{border-color:var(--err);color:var(--err)}
 .actbar .dot{position:relative}
 .actbar .dot::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;
   border-radius:50%;background:#ffd166;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+/* Vollansicht einer Datei: Overlay ueber die ganze Seite */
+#dateiFull{display:none;position:fixed;inset:0;z-index:90;background:rgba(3,7,10,.97);
+  padding:18px;flex-direction:column;gap:10px}
+#dateiFull.on{display:flex}
+#dateiFull textarea{flex:1;width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:12.5px;line-height:1.55;background:#04090c;color:var(--fg);
+  border:1px solid rgba(37,230,164,.28);border-radius:8px;padding:12px;resize:none}
+.frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.frow a{text-decoration:none}
+a.fa{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border-radius:5px;opacity:.65;text-decoration:none}
+a.fa:hover{opacity:1;background:rgba(37,230,164,.14)}
+a.fa.dl:hover{background:rgba(37,230,164,.22)}
+a.fa.danger{color:#f06060}
 .plTile{cursor:pointer}
 .plTile:hover b{color:var(--acc)}
 .plModal{display:none;position:fixed;inset:0;background:rgba(3,7,10,.78);z-index:60;
@@ -1149,6 +1163,19 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
     <div id="setupbar" style="height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:6px">
       <div id="setupfill" style="height:100%;width:0%;background:linear-gradient(90deg,#2f81f7,#56d364);transition:width .6s"></div>
     </div>
+
+    <div id="dateiFull" role="dialog" aria-modal="true">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b id="dateiFullName"></b>
+        <span class="frow">
+          <button class="primary" onclick="dSaveFull()" data-t="files.save">Speichern</button>
+          <button onclick="dDownload(DATEI_FULL)">Herunterladen</button>
+          <button onclick="dFullClose()" data-t="files.close">Schliessen</button>
+        </span>
+      </div>
+      <textarea id="dateiFullText" spellcheck="false"></textarea>
+      <div class="meta" id="dateiFullMsg"></div>
+    </div>
     <div id="setuphint" style="color:var(--dim);font-size:12px;margin-bottom:8px">…</div>
     <pre id="setuplog" style="max-height:240px;overflow:auto">…</pre>
     <div class="row" style="margin-top:8px">
@@ -1465,21 +1492,27 @@ async function dateien(pfad){
     kr += ` <span style="opacity:.5">›</span> <a href="#" onclick="dateien('${pfad}')">${dEsc(t)}</a>`; });
   document.getElementById('dateiKrumen').innerHTML = kr;
 
+  const dlUrl = (pfad)=>'/api/files/download?token='+encodeURIComponent(T)
+      +'&name='+encodeURIComponent(NAME)+'&path='+encodeURIComponent(pfad);
   const zeilen = (d.eintraege||[]).map(e=>{
     const icon = e.ordner ? '📁' : '📄';
     const name = e.ordner
       ? `<a href="#" onclick="dateien('${dEsc(e.pfad)}');return false;">${icon} ${dEsc(e.name)}</a>`
-      : `<a href="#" onclick="dOpen('${dEsc(e.pfad)}');return false;">${icon} ${dEsc(e.name)}</a>
-         <a href="/api/files/download?token=${encodeURIComponent(T)}&name=${encodeURIComponent(NAME)}&path=${encodeURIComponent(e.pfad)}" title="herunterladen" style="opacity:.6">⬇</a>`;
+      : `<a href="#" onclick="dOpen('${dEsc(e.pfad)}');return false;" title="${L['files.preview']}">${icon} ${dEsc(e.name)}</a>`;
     const datum = e.zeit ? new Date(e.zeit*1000).toLocaleString() : '';
+    // Aktionsspalte: echter Link zum Herunterladen (Browser speichert), Vollansicht, Umbenennen, Loeschen
+    const aktionen = e.ordner
+      ? `<a href="#" class="fa" onclick="dRename('${dEsc(e.pfad)}','${dEsc(e.name)}');return false;" title="${L['files.rename']}">✎</a>
+         <a href="#" class="fa danger" onclick="dDelete('${dEsc(e.pfad)}','${dEsc(e.name)}');return false;" title="${L['files.delete']}">✖</a>`
+      : `<a href="${dlUrl(e.pfad)}" class="fa dl" title="${L['files.download']}" download>⬇</a>
+         <a href="#" class="fa" onclick="dFull('${dEsc(e.pfad)}');return false;" title="${L['files.fullview']}">⤢</a>
+         <a href="#" class="fa" onclick="dRename('${dEsc(e.pfad)}','${dEsc(e.name)}');return false;" title="${L['files.rename']}">✎</a>
+         <a href="#" class="fa danger" onclick="dDelete('${dEsc(e.pfad)}','${dEsc(e.name)}');return false;" title="${L['files.delete']}">✖</a>`;
     return `<tr>
-      <td style="padding:4px 8px">${name}</td>
-      <td style="padding:4px 8px;text-align:right;white-space:nowrap">${e.ordner?'':dGroesse(e.groesse)}</td>
-      <td style="padding:4px 8px;white-space:nowrap;opacity:.7">${datum}</td>
-      <td style="padding:4px 8px;white-space:nowrap">
-        <a href="#" onclick="dRename('${dEsc(e.pfad)}','${dEsc(e.name)}');return false;" title="umbenennen">✎</a>
-        <a href="#" onclick="dDelete('${dEsc(e.pfad)}','${dEsc(e.name)}');return false;" title="loeschen" style="color:#f04040">✖</a>
-      </td></tr>`;
+      <td style="padding:5px 8px">${name}</td>
+      <td style="padding:5px 8px;text-align:right;white-space:nowrap;opacity:.8">${e.ordner?'':dGroesse(e.groesse)}</td>
+      <td style="padding:5px 8px;white-space:nowrap;opacity:.6">${datum}</td>
+      <td style="padding:5px 8px;white-space:nowrap" class="frow">${aktionen}</td></tr>`;
   }).join('');
   document.getElementById('dateiListe').innerHTML = (d.eintraege||[]).length
     ? `<table style="width:100%;border-collapse:collapse;font-size:13px">${zeilen}</table>`
@@ -1655,6 +1688,52 @@ function dClose(){
   document.getElementById('dateiViewer').style.display='none';
   document.getElementById('dateiInhalt').value='';
 }
+
+// ---- Vollansicht ------------------------------------------------------
+let DATEI_FULL='';
+async function dFull(pfad){
+  const st=document.getElementById('dateiStatus');
+  try{
+    const r = await fetch('/api/files/view?token='+encodeURIComponent(T)+'&name='+encodeURIComponent(NAME)
+      +'&path='+encodeURIComponent(pfad));
+    if(!r.ok) throw new Error(await r.text());
+    const d = await r.json();
+    DATEI_FULL = d.pfad;
+    document.getElementById('dateiFullName').textContent = d.pfad+' ('+dGroesse(d.groesse)+')';
+    document.getElementById('dateiFullText').value = d.text;
+    document.getElementById('dateiFullMsg').textContent='';
+    document.getElementById('dateiFull').classList.add('on');
+    document.getElementById('dateiFullText').focus();
+  }catch(e){ if(st) st.textContent='Nicht lesbar: '+e; }
+}
+function dFullClose(){
+  document.getElementById('dateiFull').classList.remove('on');
+  document.getElementById('dateiFullText').value='';
+  DATEI_FULL='';
+}
+async function dSaveFull(){
+  if(!DATEI_FULL) return;
+  const m=document.getElementById('dateiFullMsg');
+  if(m) m.textContent='speichert …';
+  try{
+    const r = await fetch('/api/files/save?token='+encodeURIComponent(T)+'&name='+encodeURIComponent(NAME)
+      +'&path='+encodeURIComponent(DATEI_FULL),
+      {method:'POST', body: document.getElementById('dateiFullText').value});
+    if(!r.ok) throw new Error(await r.text());
+    if(m) m.textContent='gespeichert: '+DATEI_FULL;
+    dateien(DATEI_PFAD);
+  }catch(e){ if(m) m.textContent='Speichern fehlgeschlagen: '+e; }
+}
+function dDownload(pfad){
+  if(!pfad) return;
+  location.href='/api/files/download?token='+encodeURIComponent(T)
+    +'&name='+encodeURIComponent(NAME)+'&path='+encodeURIComponent(pfad);
+}
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape') return;
+  const f=document.getElementById('dateiFull');
+  if(f && f.classList.contains('on')){ dFullClose(); e.preventDefault(); }
+});
 
 async function renderSftp(){
   const box=document.getElementById('sftpbox'); if(!box) return;

@@ -1,3 +1,16 @@
+## [0.54] — 2026-11-24
+
+### Added
+- **Download files.** Each file in the list gets its own download arrow (⬇) — a real link, so the
+  browser saves it straight away instead of routing it through the editor. Name and extension are
+  preserved (`Content-Disposition`).
+- **Direct full view.** The ⤢ icon opens the file full-screen: a large editor with save, download
+  and close. `Esc` closes it again. The small preview box below stays for a quick look.
+
+### Changed
+- **Action column in the file list.** Download, full view, rename and delete now sit as their own
+  icons at the right of each row instead of between filename and size.
+
 ## [0.53] — 2026-11-24
 
 ### Fixed

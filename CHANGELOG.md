@@ -1,3 +1,17 @@
+## [0.54] — 2026-11-24
+
+### Neu
+- **Dateien herunterladen.** Jede Datei hat in der Liste einen eigenen Download-Pfeil (⬇) — ein
+  echter Link, der Browser speichert die Datei direkt, ohne Umweg über den Editor. Endung und
+  Name bleiben erhalten (`Content-Disposition`).
+- **Direkte Vollansicht.** Das Symbol ⤢ öffnet die Datei im Vollbild über die ganze Seite: großer
+  Editor, Speichern, Herunterladen, Schließen. `Esc` schließt sie wieder. Der kleine Vorschaukasten
+  darunter bleibt für den schnellen Blick.
+
+### Geändert
+- **Aktionsspalte in der Dateiliste.** Herunterladen, Vollansicht, Umbenennen und Löschen stehen
+  jetzt als eigene Symbole rechts in der Zeile statt zwischen Dateinamen und Größe.
+
 ## [0.53] — 2026-11-24
 
 ### Behoben
