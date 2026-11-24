@@ -1,3 +1,10 @@
+## [0.64] — 2026-11-24
+
+### Changed
+- **File list on phones without sideways scrolling.** Each row is a small block now: filename top
+  left, size top right, date bottom left, the four action boxes bottom right. Instead of panning a
+  520 px table, everything fits the screen width.
+
 ## [0.63] — 2026-11-24
 
 ### Changed

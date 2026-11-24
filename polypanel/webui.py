@@ -482,8 +482,18 @@ MOBILE_CSS = """
   h2{font-size:10px}
   /* Grid-Elemente duerfen schrumpfen, sonst schiebt die Tabelle die Seite breit */
   section,.card,main>section{min-width:0}
-  #dateiListe{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  #dateiListe table{min-width:520px}
+  #dateiListe{max-width:100%;overflow-x:visible}
+  /* Statt seitlich zu scrollen: Name oben, Aktionen darunter */
+  #dateiListe table{min-width:0;display:block}
+  #dateiListe tbody{display:block}
+  #dateiListe tr{display:grid;grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"name size" "date akt";align-items:center;gap:2px 10px;
+    padding:9px 4px;border-bottom:1px solid rgba(37,230,164,.12)}
+  #dateiListe td{display:block;padding:0 !important;border:0}
+  #dateiListe td.fname{grid-area:name;min-width:0;overflow-wrap:anywhere;font-size:14px}
+  #dateiListe td.fsize{grid-area:size;text-align:right;opacity:.75}
+  #dateiListe td.fdate{grid-area:date;font-size:11px;opacity:.55}
+  #dateiListe td.fakt{grid-area:akt;justify-self:end;display:flex;gap:6px}
   /* Aktions-Kaestchen fingerfreundlich */
   a.fa{min-width:36px;height:36px;font-size:16px}
   /* Log lesbar statt winzig */
@@ -1560,10 +1570,10 @@ async function dateien(pfad){
          <a href="#" class="fa" onclick="dRename('${dEsc(e.pfad)}','${dEsc(e.name)}');return false;" title="${L['files.rename']}">✎</a>
          <a href="#" class="fa danger" onclick="dDelete('${dEsc(e.pfad)}','${dEsc(e.name)}');return false;" title="${L['files.delete']}">✖</a>`;
     return `<tr>
-      <td style="padding:5px 8px">${name}</td>
-      <td style="padding:5px 8px;text-align:right;white-space:nowrap;opacity:.8">${e.ordner?'':dGroesse(e.groesse)}</td>
-      <td style="padding:5px 8px;white-space:nowrap;opacity:.6">${datum}</td>
-      <td style="padding:5px 8px;white-space:nowrap" class="frow">${aktionen}</td></tr>`;
+      <td class="fname" style="padding:5px 8px">${name}</td>
+      <td class="fsize" style="padding:5px 8px;text-align:right;white-space:nowrap;opacity:.8">${e.ordner?'':dGroesse(e.groesse)}</td>
+      <td class="fdate" style="padding:5px 8px;white-space:nowrap;opacity:.6">${datum}</td>
+      <td class="fakt frow" style="padding:5px 8px;white-space:nowrap">${aktionen}</td></tr>`;
   }).join('');
   document.getElementById('dateiListe').innerHTML = (d.eintraege||[]).length
     ? `<table style="width:100%;border-collapse:collapse;font-size:13px">${zeilen}</table>`

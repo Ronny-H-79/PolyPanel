@@ -1,3 +1,10 @@
+## [0.64] — 2026-11-24
+
+### Geändert
+- **Dateiliste auf dem Handy ohne Seitwärts-Scrollen.** Jede Zeile ist jetzt ein kleiner Block:
+  Dateiname oben links, Größe oben rechts, Datum unten links, die vier Aktions-Kästchen unten
+  rechts. Statt die 520-px-Tabelle seitlich zu schieben, passt alles in die Bildschirmbreite.
+
 ## [0.63] — 2026-11-24
 
 ### Geändert
