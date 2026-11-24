@@ -1,3 +1,11 @@
+## [0.66] — 2026-11-24
+
+### Changed
+- **Free licence: MIT.** The project was "all rights reserved" until now. From here on anyone may
+  use, modify, redistribute and also sell it — the only condition is that the copyright notice and
+  the warranty disclaimer stay. `LICENSE` holds the full text, README and docs are updated, the
+  footer shows "MIT licence".
+
 ## [0.65] — 2026-11-24
 
 ### Fixed

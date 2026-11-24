@@ -7,7 +7,7 @@ any time (button in the top right, `polypanel lang en` on the console).
 
 [![Donate](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ronnyhase%40fn.de&item_name=PolyPanel%20Servermanager&currency_code=EUR)
 [![Discord](https://img.shields.io/badge/Discord-Ark--ASA--ASE--Hilfe-5865F2?logo=discord&logoColor=white)](https://discord.gg/ark-ase-asa-hilfe)
-[![Licence](https://img.shields.io/badge/Licence-free%20to%20use%2C%20all%20rights%20reserved-25e6a4)](LICENSE)
+[![Licence: MIT](https://img.shields.io/badge/Licence-MIT-25e6a4)](LICENSE)
 
 [![Ubuntu 24.04](docs/badges/en/ubuntu.svg)](#installation)
 [![Arch](docs/badges/en/arch.svg)](#installation)
@@ -270,8 +270,7 @@ mods and start-up problems. That is also the place for feedback on PolyPanel.
 
 ## Licence
 
-**Free to use, all rights reserved.** Downloading, installing and running it on your own servers is free
-of charge — including for a community. Redistribution, modification, selling it or offering it as a
-download/service requires written permission. Details: [LICENSE](LICENSE).
+**MIT** — do what you like with it. Use it, change it, publish your changes, run it commercially;
+just keep the copyright notice and the warranty disclaimer. Details: [LICENSE](LICENSE).
 
 © 2026 Ronny H.

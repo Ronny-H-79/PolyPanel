@@ -252,4 +252,4 @@ token `~/.config/polypanel`, instances with worlds `~/polypanel-instances/<name>
 
 ---
 
-© 2026 Ronny H. · Free to use, all rights reserved — [Licence](LICENSE)
+© 2026 Ronny H. · MIT licence, free to use — [Licence](LICENSE)

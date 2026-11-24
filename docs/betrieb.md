@@ -39,4 +39,4 @@ New text only needs one more entry in the catalogue.
 
 ---
 
-© 2026 Ronny H. · Free to use, all rights reserved — [Licence](../LICENSE)
+© 2026 Ronny H. · MIT licence, free to use — [Licence](../LICENSE)

@@ -31,4 +31,4 @@ zuordnen lassen. Eine neue Version setzen, taggen und pushen:
 
 ---
 
-© 2026 Ronny H. · Free to use, all rights reserved — [Licence](../LICENSE)
+© 2026 Ronny H. · MIT licence, free to use — [Licence](../LICENSE)

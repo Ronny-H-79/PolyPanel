@@ -157,4 +157,4 @@ nicht betroffen, die liegen woanders.
 
 ---
 
-© 2026 Ronny H. · Kostenlos nutzbar, alle Rechte beim Autor — [Lizenz](../LICENSE)
+© 2026 Ronny H. · MIT-Lizenz, freie Nutzung — [Lizenz](../LICENSE)

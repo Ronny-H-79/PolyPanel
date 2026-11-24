@@ -521,7 +521,7 @@ HEADER_ICONS = (HEADER_ICONS.replace("__PAYPAL_URL__", PAYPAL_URL)
 # Der Lizenz-Link bekommt das Token per Skript, damit er auf jeder Seite funktioniert.
 FOOTER = """<footer class="sitefoot">
 <span class="fmeta">PolyPanel __VERSION__ · © 2026 Ronny H. ·
-  <span data-t="foot.rights">alle Rechte vorbehalten</span></span>
+  <span data-t="foot.rights">MIT-Lizenz</span></span>
 <span class="flinks">
   <a data-tok="/license" data-t="foot.license" title="Lizenz">Lizenz</a>
   <a href="__PAYPAL_URL__" target="_blank" rel="noopener" data-t="foot.donate"

@@ -149,4 +149,4 @@ bookmarks and shared links stop working. Backups and instances are unaffected.
 
 ---
 
-© 2026 Ronny H. · Free to use, all rights reserved — [Licence](../LICENSE)
+© 2026 Ronny H. · MIT licence, free to use — [Licence](../LICENSE)

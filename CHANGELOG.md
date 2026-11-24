@@ -1,3 +1,11 @@
+## [0.66] — 2026-11-24
+
+### Geändert
+- **Freie Lizenz: MIT.** Das Projekt stand bisher unter „alle Rechte vorbehalten". Ab jetzt darf
+  jeder es nutzen, ändern, weitergeben und auch kommerziell einsetzen — Bedingung ist nur, dass
+  Copyright-Hinweis und Haftungsausschluss erhalten bleiben. `LICENSE` enthält den vollständigen
+  Text, README und Dokumentation sind angepasst, die Fußzeile zeigt „MIT-Lizenz".
+
 ## [0.65] — 2026-11-24
 
 ### Behoben

@@ -101,4 +101,4 @@ few tricks are needed — polypanel does that automatically, you do not have to 
 
 ---
 
-© 2026 Ronny H. · Free to use, all rights reserved — [Licence](../LICENSE)
+© 2026 Ronny H. · MIT licence, free to use — [Licence](../LICENSE)
