@@ -1,3 +1,27 @@
+## [0.59] — 2026-11-24
+
+### Geändert
+- **Kopfzeile auf dem Handy ist eine Zeile.** CPU, RAM, Version, Changelog, Panel-Neustart und
+  Sprachwahl stehen nebeneinander und lassen sich seitlich wischen, statt in vier Zeilen
+  untereinander zu laufen. Der Kopf schrumpft dadurch von 227 auf rund 90 Pixel.
+
+## [0.58] — 2026-11-24
+
+### Behoben
+- **Handy-Regeln griffen nicht.** Der Mobile-Block stand mitten im Stylesheet und wurde von
+  späteren Basisregeln überschrieben — Eingabefelder blieben bei 14 px (und das iPhone zoomt beim
+  Antippen hinein), die Kopfzeile blieb 248 px hoch. Die Regeln stehen jetzt als eigener Block am
+  Ende des Stylesheets und gelten sicher.
+
+## [0.57] — 2026-11-24
+
+### Geändert
+- **Handy-Ansicht aufgeräumt.** Unter 720 px Breite: einspaltiges Layout, Karten und Abschnitte
+  in voller Breite, Kennzahlen 2×2 statt 4 nebeneinander, Einstellungen mit Beschriftung über dem
+  Feld statt daneben, Tabs waagerecht scrollbar, Knöpfe mindestens 40 px hoch und Eingabefelder
+  mit 16 px Schrift (verhindert das Hineinzoomen auf dem iPhone). Kopfzeile bricht um, statt
+  über den Rand zu laufen.
+
 ## [0.56] — 2026-11-24
 
 ### Geändert

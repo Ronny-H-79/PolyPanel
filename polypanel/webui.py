@@ -224,6 +224,8 @@ a.fa:hover{opacity:1;border-color:var(--acc);background:rgba(37,230,164,.16)}
 a.fa.dl{color:var(--acc);border-color:rgba(37,230,164,.45)}
 a.fa.danger{color:#f06060;border-color:rgba(240,96,96,.35);background:rgba(240,96,96,.06)}
 a.fa.danger:hover{border-color:#f06060;background:rgba(240,96,96,.18)}
+
+}
 #dateiListe{overflow-x:auto}
 #dateiListe table{min-width:520px}
 @media (max-width:700px){ a.fa{min-width:34px;height:34px;font-size:16px} }
@@ -449,6 +451,43 @@ PAYPAL_URL = ("https://www.paypal.com/donate/?business=ronnyhase%40fn.de"
               "&item_name=PolyPanel%20Servermanager&currency_code=EUR")
 DISCORD_URL = "https://discord.gg/ark-ase-asa-hilfe"
 
+# ---------------------------------------------------------------- Handy
+# Eigener Block, damit er garantiert nach allen Basisregeln gilt.
+MOBILE_CSS = """
+@media (max-width:720px){
+  header{padding:10px 12px;gap:6px 10px;flex-wrap:wrap;align-items:center}
+  header h1{font-size:15px;line-height:1.2}
+  /* Kopfzeile: eine Zeile, seitlich wischbar statt vier Zeilen untereinander */
+  .hostbar{width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    gap:8px;font-size:11.5px;align-items:center;padding:2px 0 6px}
+  .hostbar > *{flex:0 0 auto}
+  .hostbar span{white-space:nowrap}
+  .hostbar button{min-height:34px;font-size:12px;padding:6px 9px}
+  .hdr-icons{gap:6px}
+  main{padding:10px;gap:10px;grid-template-columns:1fr}
+  section{padding:12px}
+  .cards{grid-template-columns:1fr;padding:10px;gap:10px}
+  .card{padding:12px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .setrow{grid-template-columns:1fr;gap:4px}
+  .setrow input,.setrow select{width:100%}
+  .kv{grid-template-columns:1fr;gap:0}
+  .kv span:nth-child(odd){margin-top:7px;font-size:11px}
+  button{min-height:40px;font-size:13px;padding:9px 12px}
+  input,select{min-height:40px;font-size:16px}
+  textarea{font-size:13px}
+  .tabs{padding:8px 10px 0;gap:4px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tabs button{white-space:nowrap;min-height:38px;font-size:12px}
+  .actbar button{padding:10px 11px}
+  .actbar svg{width:17px;height:17px}
+  table{font-size:12.5px}
+  .mbox{padding:12px;width:96vw;max-height:90vh;overflow:auto}
+  #dateiFull{padding:8px}
+  #dateiFull textarea{font-size:13px}
+  h2{font-size:10px}
+}
+"""
+
 HEADER_ICONS = """
 <span class="hdr-icons">
 <a class="iconlink discord" href="__DISCORD_URL__" target="_blank" rel="noopener"
@@ -539,7 +578,7 @@ loadRepHook();   // Skript steht hinter dem Hauptskript - der Aufruf dort liefe 
 
 DASH = """<!doctype html><html lang="__LANG__"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>PolyPanel</title>
-<style>""" + SHARED_CSS + """</style></head><body>
+<style>""" + SHARED_CSS + MOBILE_CSS + """</style></head><body>
 <canvas id="bg"></canvas>
 <header><h1>PolyPanel</h1><span class="badge" id="cnt">…</span>
 <span class="badge" data-t="dash.dashboard">Dashboard</span>
@@ -2830,7 +2869,7 @@ document.addEventListener('click', function(ev){
 
 LICENSE_PAGE = """<!doctype html><html lang="__LANG__"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>PolyPanel · __TITLE__</title>
-<style>""" + SHARED_CSS + """</style></head><body>
+<style>""" + SHARED_CSS + MOBILE_CSS + """</style></head><body>
 <canvas id="bg"></canvas>
 <header><h1>PolyPanel</h1><span class="badge" data-t="license.title">__TITLE__</span>
 <span class="hostbar"><a href="/?token=__TOK__"><button>← Dashboard</button></a></span>""" + HEADER_ICONS + """</header>

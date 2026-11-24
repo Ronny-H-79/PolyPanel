@@ -1,3 +1,26 @@
+## [0.59] — 2026-11-24
+
+### Changed
+- **The header is a single row on phones.** CPU, RAM, version, changelog, panel restart and the
+  language switch sit side by side and scroll horizontally instead of stacking into four rows.
+  That shrinks the header from 227 to roughly 90 pixels.
+
+## [0.58] — 2026-11-24
+
+### Fixed
+- **The mobile rules did not apply.** The mobile block sat in the middle of the stylesheet and was
+  overridden by later base rules — inputs stayed at 14 px (which makes iOS zoom in on tap) and the
+  header stayed 248 px tall. The rules are now a separate block at the end of the stylesheet and
+  apply reliably.
+
+## [0.57] — 2026-11-24
+
+### Changed
+- **Mobile layout tidied up.** Below 720 px: single column, cards and sections full width, stats in
+  a 2×2 grid instead of four across, settings with the label above the field, tabs scroll
+  horizontally, buttons at least 40 px tall and inputs at 16 px (so iOS does not zoom in). The
+  header wraps instead of running over the edge.
+
 ## [0.56] — 2026-11-24
 
 ### Changed
