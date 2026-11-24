@@ -63,6 +63,7 @@ def list_mods(inst: Instance) -> list[dict]:
     folders = installed_dirs(inst)
     states = log_status(inst)
     out = []
+    pinned = {int(p) for p in getattr(inst, "mods_pinned", [])}
     for mod_id in inst.mods:
         mid = str(mod_id)
         state = states.get(mid, {})
@@ -73,10 +74,58 @@ def list_mods(inst: Instance) -> list[dict]:
             "downloaded": bool(dirs),
             "folder": dirs[0] if dirs else "",
             "state": state.get("state", "unbekannt"),
+            "pinned": int(mod_id) in pinned,
             "issue": ("not_downloaded" if not dirs
                       else ("cooked" if state.get("state") == "cooked" else "")),
         })
     return out
+
+
+def _ordered(inst: Instance, ids: list[int]) -> list[int]:
+    """Reihenfolge normalisieren: angepinnte Mods zuerst, Rest in gegebener Reihenfolge.
+
+    Pins muessen nicht mehr aktiv sein - was nicht (mehr) in der Liste steht, faellt raus.
+    """
+    present = [int(i) for i in ids]
+    pinned = [int(p) for p in getattr(inst, "mods_pinned", []) if int(p) in present]
+    return pinned + [i for i in present if i not in pinned]
+
+
+def _write_active_mods(inst: Instance) -> None:
+    """Nur die ActiveMods-Zeile in der Game.ini ersetzen - Rest der Datei bleibt Byte fuer Byte.
+
+    `Instance.write_ini()` schreibt die Game.ini ueber configparser neu; das verliert
+    Kommentare und doppelte Schluessel (z. B. mehrere ConfigOverrideSupplyCrateItems).
+    Fuer reine Umsortierung ist das zu riskant.
+    """
+    path = inst.game_ini
+    if not os.path.exists(path):
+        return
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8-sig", "replace")
+    crlf = "\r\n" in text
+    zeilen = text.replace("\r\n", "\n").split("\n")
+    wert = ",".join(str(m) for m in inst.mods)
+    ziel = "/script/shootergame.shootergamemode"
+    sektion = None
+    ersetzt = False
+    for i, zeile in enumerate(zeilen):
+        s = zeile.strip()
+        if s.startswith("[") and s.endswith("]"):
+            sektion = s[1:-1].strip().lower()
+            continue
+        if sektion == ziel and s.lower().startswith("activemods="):
+            zeilen[i] = "ActiveMods=" + wert
+            ersetzt = True
+            break
+    if not ersetzt:
+        return
+    out = "\n".join(zeilen)
+    if crlf:
+        out = out.replace("\n", "\r\n")
+    with open(path, "wb") as fh:
+        fh.write(out.encode("utf-8"))
 
 
 def set_mods(inst: Instance, ids: list[str]) -> None:
@@ -85,9 +134,65 @@ def set_mods(inst: Instance, ids: list[str]) -> None:
         raw = str(raw).strip()
         if raw.isdigit() and int(raw) not in clean:
             clean.append(int(raw))
-    inst.mods = clean
+    inst.mods = _ordered(inst, clean)
     registry.save(inst)
     inst.write_ini()
+
+
+def reorder(inst: Instance, ids: list[str]) -> None:
+    """Reihenfolge der aktiven Mods setzen (Drag/Drop oder Pfeile in der UI)."""
+    clean: list[int] = []
+    for raw in ids:
+        raw = str(raw).strip()
+        if raw.isdigit() and int(raw) not in clean:
+            clean.append(int(raw))
+    if sorted(clean) != sorted(int(m) for m in inst.mods):
+        raise ValueError("Die neue Reihenfolge enthaelt nicht dieselben Mods")
+    inst.mods = _ordered(inst, clean)
+    registry.save(inst)
+    _write_active_mods(inst)
+
+
+def move(inst: Instance, mod_id: str, delta: int) -> list[int]:
+    """Eine aktive Mod um `delta` Plaetze verschieben (nur innerhalb der eigenen Gruppe)."""
+    ids = [int(m) for m in inst.mods]
+    mid = int(mod_id)
+    if mid not in ids:
+        raise ValueError("Mod %s ist nicht aktiv" % mod_id)
+    pinned = {int(p) for p in getattr(inst, "mods_pinned", [])}
+    frei = [i for i in ids if i not in pinned]
+    if mid in pinned:
+        # innerhalb der angepinnten Mods verschieben
+        gruppe = [i for i in ids if i in pinned]
+        pos, ziel = gruppe.index(mid), gruppe.index(mid) + delta
+        if 0 <= ziel < len(gruppe):
+            gruppe[pos], gruppe[ziel] = gruppe[ziel], gruppe[pos]
+        neu = gruppe + frei
+    else:
+        pos, ziel = frei.index(mid), frei.index(mid) + delta
+        if 0 <= ziel < len(frei):
+            frei[pos], frei[ziel] = frei[ziel], frei[pos]
+        neu = [i for i in ids if i in pinned] + frei
+    reorder(inst, [str(i) for i in neu])
+    return inst.mods
+
+
+def set_pinned(inst: Instance, mod_id: str, on: bool) -> list[int]:
+    """Mod anpinnen (immer oben) oder loesen."""
+    mid = str(mod_id).strip()
+    if not mid.isdigit():
+        raise ValueError("Mod-ID muss eine Zahl sein")
+    pins = [int(p) for p in getattr(inst, "mods_pinned", [])]
+    if on and int(mid) not in pins:
+        pins.insert(0, int(mid))
+    if not on:
+        pins = [p for p in pins if p != int(mid)]
+    inst.mods_pinned = pins
+    # Reihenfolge sofort anwenden, damit die Liste in der UI stimmt
+    inst.mods = _ordered(inst, [int(m) for m in inst.mods])
+    registry.save(inst)
+    _write_active_mods(inst)
+    return inst.mods
 
 
 def add_mod(inst: Instance, mod_id: str) -> None:

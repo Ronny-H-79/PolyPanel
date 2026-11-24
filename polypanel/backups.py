@@ -5,6 +5,7 @@ Gesichert wird ShooterGame/Saved (Welt, Spieler, Config) ohne Logs/Crashes.
 from __future__ import annotations
 
 import os
+import shutil
 import tarfile
 import time
 
@@ -13,6 +14,44 @@ from . import runner
 
 BASE = os.path.expanduser("~/polypanel-backups")
 SKIP_DIRS = {"Logs", "CrashReportClient", "Crashes"}
+CONFIG_SUBDIR = "backup"          # Unterordner neben den INIs
+CONFIG_KEEP = 20                  # je Datei so viele Fassungen behalten
+
+
+def config_backup_dir(inst: Instance) -> str:
+    """Ordner fuer INI-Sicherungen: <Config>/WindowsServer/backup/."""
+    path = os.path.join(inst.config_dir, CONFIG_SUBDIR)
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def save_config_copy(inst: Instance, src: str) -> str:
+    """INI vor dem Ueberschreiben in den Backup-Ordner legen statt daneben eine .bak.
+
+    Damit sammelt der Serverordner keine .bak-Dateien mehr;
+    pro Datei bleiben die letzten CONFIG_KEEP Fassungen.
+    """
+    if not os.path.exists(src):
+        return ""
+    name = os.path.basename(src)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    folder = config_backup_dir(inst)
+    dest = os.path.join(folder, "%s_%s.bak" % (name, stamp))
+    try:
+        shutil.copy2(src, dest)
+    except OSError:
+        return ""
+    prefix = name + "_"
+    try:
+        alte = sorted(f for f in os.listdir(folder) if f.startswith(prefix))
+        for f in alte[:-CONFIG_KEEP]:
+            try:
+                os.remove(os.path.join(folder, f))
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return dest
 
 
 def _backup_dir(inst: Instance) -> str:
@@ -85,6 +124,7 @@ def listing(inst: Instance) -> list[dict]:
         except OSError:
             continue
         kind = ("vor Restore" if "_vor-restore_" in name else
+                "vor Update" if "_vor-update_" in name else
                 "geplant" if "_auto_" in name else
                 "manuell" if "_manuell_" in name else "aelter")
         out.append({"file": name, "path": path, "kind": kind,

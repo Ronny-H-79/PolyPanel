@@ -1775,23 +1775,66 @@ async function runCmd(id){
   document.getElementById('out').textContent=await api('/api/command?'+params.toString(),{method:'POST'});
   setTimeout(refresh,1500);
 }
-function modRow(m, active){
+function modRow(m, active, idx, anz){
   const label = m.state==='valid' ? L['mods.loaded'] : (m.state==='cooked' ? L['mods.old_engine'] : L['mods.unknown']);
   const sub = `${m.id}${active?' · '+label+(m.issue?' · '+(L['mods.issue_'+m.issue]||m.issue):''):' · '+L['mods.on_disk']}`;
   const thumb = m.thumbnail
     ? `<img class="thumb" src="${m.thumbnail}" alt="" loading="lazy">`
     : '<div class="thumb"></div>';
+  const pin = (active && m.pinned) ? '<span class="badge">📌</span> ' : '';
+  const moveUp = (active && idx>0) ? `<button title="${L['mods.move_up']}" onclick="modMove('${m.id}',-1)">▲</button>` : '';
+  const moveDn = (active && idx<anz-1) ? `<button title="${L['mods.move_down']}" onclick="modMove('${m.id}',1)">▼</button>` : '';
+  const pinBtn = active
+    ? `<button title="${m.pinned?L['mods.unpin']:L['mods.pin']}" onclick="modPin('${m.id}',${m.pinned?'0':'1'})">${m.pinned?'📌':'📍'}</button>`
+    : '';
   const actions = active
-    ? `<button onclick="modInfo('${m.id}')">${L['common.info']}</button>
+    ? `${moveUp}${moveDn}${pinBtn}
+       <button onclick="modInfo('${m.id}')">${L['common.info']}</button>
        <button onclick="delModFiles('${m.id}')">${L['common.delete']}</button>
        <button class="danger" onclick="delMod('${m.id}')">${L['common.disable']}</button>`
     : `<button onclick="modInfo('${m.id}')">Info</button>
        <button class="primary" onclick="enableMod('${m.id}')">${L['common.enable']}</button>
        <button class="danger" onclick="delModFiles('${m.id}')">${L['common.delete']}</button>`;
-  return `<div class="p"><span class="mrow">${thumb}
-      <span class="txt"><b>${m.title||m.name||('Mod '+m.id)}</b>${m.outdated?' <span class="badge warn">'+L['mods.outdated']+'</span>':''}
+  return `<div class="p" ${active?`data-modid="${m.id}" draggable="true"`:''}><span class="mrow">${thumb}
+      <span class="txt"><b>${pin}${m.title||m.name||('Mod '+m.id)}</b>${m.outdated?' <span class="badge warn">'+L['mods.outdated']+'</span>':''}
       <small>${sub}${m.outdated&&m.age_days!=null?(' · '+L['mods.updated_ago']+' '+m.age_days+' '+L['mods.days']):''}${m.summary?(' · '+m.summary):''}</small></span></span>
     <span class="row">${actions}</span></div>`;
+}
+async function modMove(id, delta){
+  try{ await api('/api/mods/move?id='+id+'&delta='+delta,{method:'POST'}); }catch(e){}
+  loadMods();
+}
+async function modPin(id, on){
+  try{ await api('/api/mods/pin?id='+id+'&on='+on,{method:'POST'}); }catch(e){}
+  loadMods();
+}
+let DRAG_ID=null;
+function bindModDrag(){
+  const box=document.getElementById('mods');
+  if(!box) return;
+  box.querySelectorAll('[data-modid]').forEach(el=>{
+    el.addEventListener('dragstart', e=>{
+      DRAG_ID=el.dataset.modid;
+      el.style.opacity='.45';
+      try{ e.dataTransfer.setData('text/plain', DRAG_ID); e.dataTransfer.effectAllowed='move'; }catch(_){}
+    });
+    el.addEventListener('dragend', ()=>{ el.style.opacity=''; });
+    el.addEventListener('dragover', e=>{ e.preventDefault(); el.style.outline='1px dashed #22d3ee'; });
+    el.addEventListener('dragleave', ()=>{ el.style.outline=''; });
+    el.addEventListener('drop', async e=>{
+      e.preventDefault(); el.style.outline='';
+      const von = DRAG_ID || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+      const nach = el.dataset.modid;
+      if(!von || von===nach) return;
+      // aktuelle Reihenfolge aus der DOM-Liste holen und umsortieren
+      const ids = Array.from(box.querySelectorAll('[data-modid]')).map(x=>x.dataset.modid);
+      const a = ids.indexOf(String(von)), b = ids.indexOf(String(nach));
+      if(a<0||b<0) return;
+      ids.splice(b,0,ids.splice(a,1)[0]);
+      try{ await api('/api/mods/order?ids='+encodeURIComponent(ids.join(',')),{method:'POST'}); }catch(_){}
+      loadMods();
+    });
+  });
 }
 async function modInfo(id){
   document.getElementById('mbody').innerHTML='lädt …';
@@ -2233,9 +2276,10 @@ async function loadMods(){
     }
     document.getElementById('mods').innerHTML =
       `<div class="meta" style="margin:6px 0 2px">${L['mods.active']} (${active.length})</div>` +
-      (active.length?active.map(m=>modRow(m,true)).join(''):'<span style="color:var(--dim)">– '+L['mods.none_active']+' –</span>') +
+      (active.length?active.map((m,i)=>modRow(m,true,i,active.length)).join(''):'<span style="color:var(--dim)">– '+L['mods.none_active']+' –</span>') +
       `<div class="meta" style="margin:14px 0 2px">${L['mods.inactive']} (${inactive.length})</div>` +
       (inactive.length?inactive.map(m=>modRow(m,false)).join(''):'<span style="color:var(--dim)">– '+L['mods.none_inactive']+' –</span>');
+    bindModDrag();
     if((d.missing_meta||[]).length && !META_BUSY){
       META_BUSY=true;
       api('/api/mods/refresh',{method:'POST'}).then(()=>{META_BUSY=false; loadMods();}).catch(()=>{META_BUSY=false;});
@@ -2424,7 +2468,7 @@ async function loadBackups(){
   try{
     const list=JSON.parse(await api('/api/backups'));
     box.innerHTML=list.length?list.slice(0,8).map(b=>
-      `<div class="p"><span><b>${b.mtime} · ${L['bk.kind_'+({manuell:'manual',geplant:'auto','vor Restore':'pre_restore','älter':'old'}[b.kind]||'old')]}</b><br><small>${b.file} · ${b.size_mb} MB</small></span>
+      `<div class="p"><span><b>${b.mtime} · ${L['bk.kind_'+({manuell:'manual',geplant:'auto','vor Restore':'pre_restore','vor Update':'pre_update','aelter':'old','älter':'old'}[b.kind]||'old')]}</b><br><small>${b.file} · ${b.size_mb} MB</small></span>
        <span class="row">
          <button onclick="restoreBk('${b.file}')">${L['bk.restore']}</button>
          <button class="danger" onclick="delBk('${b.file}')">${L['common.delete']}</button>
@@ -3693,8 +3737,13 @@ class Handler(BaseHTTPRequestHandler):
                     ziel = filesmod.lesen(inst, rel) if rel else ""
                     if ziel and os.path.isfile(ziel):
                         try:
-                            with open(ziel + ".bak", "wb") as fh:
-                                fh.write(open(ziel, "rb").read())
+                            # INIs wandern in den Backup-Ordner, alles andere behaelt .bak daneben
+                            if os.path.basename(ziel) in ("Game.ini", "GameUserSettings.ini", "Engine.ini"):
+                                from . import backups as _bk
+                                _bk.save_config_copy(inst, ziel)
+                            else:
+                                with open(ziel + ".bak", "wb") as fh:
+                                    fh.write(open(ziel, "rb").read())
                         except OSError:
                             pass
                     self._json({"ok": True, "pfad": filesmod.schreiben(inst, rel, roh)})
@@ -3880,6 +3929,37 @@ class Handler(BaseHTTPRequestHandler):
             modlib.set_mods(inst, ids)
             self._send(200, ("%d Mod-ID(s) eingetragen - Server neu starten, damit er sie laedt."
                              % len({int(i) for i in ids})).encode())
+        elif path == "/api/mods/move":
+            if inst.game != "ark":
+                self._send(200, b"Mod-Reihenfolge gibt es nur fuer ARK: Survival Ascended")
+                return
+            try:
+                modlib.move(inst, q.get("id", [""])[0], int(q.get("delta", ["0"])[0] or 0))
+                self._send(200, "ok".encode())
+            except (ValueError, TypeError) as exc:
+                self._send(400, ("Fehler: %s" % exc).encode())
+        elif path == "/api/mods/order":
+            if inst.game != "ark":
+                self._send(200, b"Mod-Reihenfolge gibt es nur fuer ARK: Survival Ascended")
+                return
+            roh = q.get("ids", [""])[0]
+            ids = [t for t in re.split(r"[,;\s]+", roh) if t]
+            try:
+                modlib.reorder(inst, ids)
+                self._send(200, "ok".encode())
+            except (ValueError, TypeError) as exc:
+                self._send(400, ("Fehler: %s" % exc).encode())
+        elif path == "/api/mods/pin":
+            if inst.game != "ark":
+                self._send(200, b"Mod-Reihenfolge gibt es nur fuer ARK: Survival Ascended")
+                return
+            on = q.get("on", ["1"])[0] in ("1", "true", "yes")
+            try:
+                modlib.set_pinned(inst, q.get("id", [""])[0], on)
+                self._send(200, ("Mod %s %s." % (q.get("id", [""])[0],
+                                                 "bleibt jetzt oben" if on else "wieder frei")).encode())
+            except (ValueError, TypeError) as exc:
+                self._send(400, ("Fehler: %s" % exc).encode())
         elif path == "/api/mods/remove":
             modlib.remove_mod(inst, q.get("id", [""])[0])
             self._send(200, ("Mod %s aus der Liste entfernt." % q.get("id", [""])[0]).encode())

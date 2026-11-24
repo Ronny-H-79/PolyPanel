@@ -1,3 +1,28 @@
+## [0.51] — 2026-11-24
+
+### Added
+- **Sort and pin mods.** In the mods tab, active mods can be reordered with ▲/▼ or by drag & drop;
+  a pin (📍) keeps a mod at the top for good (📌) — stacking mods, for instance, which have to load
+  early. The order is the **load order**: it goes into `-mods=` on the command line and into
+  `ActiveMods` in Game.ini. A pure reorder rewrites that single line only — the rest of Game.ini
+  stays untouched byte for byte.
+
+### Fixed
+- **Game.ini is no longer rewritten.** `ark_write_ini()` used to regenerate the file through
+  `configparser`, which keeps only one value per key and section and drops duplicates. In a real
+  ARK file this removed 795 `EngramEntryAutoUnlocks`, 156 `ConfigOverrideItemMaxQuantity` and 99
+  `OverridePlayerLevelEngramPoints` entries (1,182 lines and 121 KB became 128 lines and 18 KB), and
+  values were normalised (`true` → `True`, `DifficultyOffset=4` → `1.0`). Now only individual lines
+  are touched; everything else is preserved.
+- **The server password survives.** `ark_write_ini()` forced `ServerPassword` to empty on every
+  start, so a configured join password was gone after the next restart.
+- **Admin values in GameUserSettings.ini survive.** `ServerPVE`, `DifficultyOffset`,
+  `ServerCrosshair` and `ShowMapPlayerLocation` are only written when the key is missing.
+- **INI backups go into the `backup/` subfolder** next to the INIs instead of a `.bak` file beside
+  them (last 20 versions per file). The server folder no longer collects backup files.
+- **Line endings are preserved.** Saved INIs were written with LF instead of CRLF, shrinking them by
+  one byte per line.
+- **“Before update” backups are labelled as such** instead of showing up as “older”.
 ## [0.50] — 2026-11-21
 
 ### Fixed

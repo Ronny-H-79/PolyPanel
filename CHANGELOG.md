@@ -1,3 +1,28 @@
+## [0.51] — 2026-11-24
+
+### Neu
+- **Mods sortieren und anpinnen.** Im Mods-Reiter lassen sich aktive Mods mit ▲/▼ oder per
+  Drag & Drop umsortieren; ein Pin (📍) hält eine Mod dauerhaft oben (📌), etwa Stacking-Mods, die
+  früh laden müssen. Die Reihenfolge ist die **Ladeliste**: sie wandert in `-mods=` der Startzeile
+  und in `ActiveMods` der Game.ini. Reine Umsortierung schreibt nur diese eine Zeile — die Game.ini
+  bleibt sonst Byte für Byte unangetastet.
+
+### Behoben
+- **Die Game.ini wird nicht mehr neu geschrieben.** `ark_write_ini()` hat die Datei über
+  `configparser` komplett neu erzeugt; der Parser hält je Sektion nur einen Wert pro Schlüssel und
+  wirft Wiederholungen weg. In einer echten ARK-Datei verschwanden so 795 `EngramEntryAutoUnlocks`,
+  156 `ConfigOverrideItemMaxQuantity` und 99 `OverridePlayerLevelEngramPoints` (1.182 Zeilen und
+  121 KB wurden zu 128 Zeilen und 18 KB), Werte wurden umgeschrieben (`true` → `True`,
+  `DifficultyOffset=4` → `1.0`). Jetzt werden nur einzelne Zeilen gesetzt; alles andere bleibt erhalten.
+- **Das Server-Passwort bleibt stehen.** `ark_write_ini()` hat `ServerPassword` bei jedem Start fest
+  auf leer gesetzt; ein eingetragenes Beitrittspasswort war damit nach dem nächsten Start weg.
+- **Admin-Werte in der GameUserSettings.ini bleiben stehen.** `ServerPVE`, `DifficultyOffset`,
+  `ServerCrosshair` und `ShowMapPlayerLocation` werden nur noch eingetragen, wenn sie fehlen.
+- **INI-Sicherungen landen im Unterordner `backup/`** neben den INIs statt als `.bak` daneben
+  (je Datei die letzten 20 Fassungen). Der Serverordner sammelt keine Sicherungsdateien mehr.
+- **Zeilenenden bleiben erhalten.** Gespeicherte INIs wurden mit LF statt CRLF geschrieben und
+  schrumpften dabei um ein Byte je Zeile.
+- **Backups „vor Update“ werden als solche benannt** statt unter „älter“ zu laufen.
 ## [0.50] — 2026-11-21
 
 ### Behoben

@@ -1,7 +1,6 @@
 """Instanz-Konfiguration und Pfade."""
 from __future__ import annotations
 
-import configparser
 import json
 import os
 from dataclasses import dataclass, asdict, field
@@ -13,6 +12,76 @@ EXE_REL = os.path.join("ShooterGame", "Binaries", "Win64", "ArkAscendedServer.ex
 LOADER_REL = os.path.join("ShooterGame", "Binaries", "Win64", "ArkApi", "AsaApiLoader.exe")
 CONFIG_REL = os.path.join("ShooterGame", "Saved", "Config", "WindowsServer")
 LOG_REL = os.path.join("ShooterGame", "Saved", "Logs", "ShooterGame.log")
+
+
+def _read_lines(path: str) -> tuple[list[str], bool]:
+    """Datei als Zeilen lesen; zweiter Wert: nutzt sie CRLF?"""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-8-sig", "replace")
+    crlf = "\r\n" in text
+    if crlf:
+        text = text.replace("\r\n", "\n")
+    return text.split("\n"), crlf
+
+
+def _write_lines(path: str, lines: list[str], crlf: bool) -> None:
+    text = "\n".join(lines)
+    if crlf:
+        text = text.replace("\n", "\r\n")
+    with open(path, "wb") as fh:
+        fh.write(text.encode("utf-8"))
+
+
+def _find_section(lines: list[str], section: str) -> tuple[int, int]:
+    """Start- und Endindex einer Sektion (Ende = naechste Sektionszeile oder Dateiende)."""
+    want = section.strip().lower()
+    start = -1
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        if not (stripped.startswith("[") and stripped.endswith("]")):
+            continue
+        name = stripped[1:-1].strip().lower()
+        if start < 0 and name == want:
+            start = idx
+        elif start >= 0:
+            return start, idx
+    return start, len(lines)
+
+
+def _update_key(path: str, section: str, key: str, value: str, overwrite: bool = True) -> None:
+    """Eine einzelne INI-Zeile setzen, ohne den Rest der Datei anzufassen.
+
+    Bewusst kein configparser: der wirft doppelte Schluessel weg (ARK braucht sie:
+    hunderte EngramEntryAutoUnlocks) und normalisiert Schreibweisen. Hier bleibt
+    jede andere Zeile Byte fuer Byte erhalten, inklusive Kommentare und CRLF.
+    """
+    if os.path.exists(path):
+        lines, crlf = _read_lines(path)
+    else:
+        lines, crlf = [], True
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+
+    start, end = _find_section(lines, section)
+    if start < 0:
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines.append("[%s]" % section)
+        lines.append("%s=%s" % (key, value))
+    else:
+        want = key.strip().lower()
+        idx_key = -1
+        for idx in range(start + 1, end):
+            stripped = lines[idx].strip()
+            if stripped.lower().startswith(want + "=") or stripped.lower().startswith(want + " ="):
+                idx_key = idx
+                break
+        if idx_key >= 0:
+            if overwrite:
+                lines[idx_key] = "%s=%s" % (key, value)
+        else:
+            lines.insert(end, "%s=%s" % (key, value))
+    _write_lines(path, lines, crlf)
 
 
 @dataclass
@@ -27,6 +96,9 @@ class Instance:
     rcon_port: int = 27025
     rcon_password: str = ""
     mods: list[int] = field(default_factory=list)
+    # Mods, die immer oben in der Liste stehen sollen (z. B. Stacking-Mods).
+    # Die Reihenfolge in `mods` ist die Ladeliste in -mods= und in der Game.ini.
+    mods_pinned: list[int] = field(default_factory=list)
     wine_bin: str = "wine"
     wine_prefix: str = ""
     extra_args: str = ""
@@ -126,33 +198,24 @@ class Instance:
         return self.profile.control(self, timeout=timeout)
 
     def ark_write_ini(self) -> None:
-        """Schreibt Ports/RCON/Mods in die GameUserSettings.ini (idempotent)."""
+        """Schreibt Ports/RCON/Mods in die INIs - zeilenweise, ohne configparser.
+
+        Frueher wurde die ganze Datei ueber `configparser` neu geschrieben. Der haelt
+        pro Sektion nur einen Wert je Schluessel und wirft alles Weitere weg - ARK
+        braucht aber hunderte Wiederholungen in derselben Sektion
+        (`EngramEntryAutoUnlocks`, `ConfigOverrideItemMaxQuantity`, ...). Aus 1182
+        Zeilen wurden so 128, aus 121 KB 18 KB. Deshalb: nur einzelne Zeilen setzen.
+        """
         os.makedirs(self.config_dir, exist_ok=True)
-        cp = configparser.ConfigParser(strict=False)
-        cp.optionxform = str
-        metadata = ""
-        if os.path.exists(self.gus_ini):
-            with open(self.gus_ini, encoding="utf-8-sig") as fh:
-                first = fh.readline().rstrip("\r\n")
-            if first.startswith(";METADATA"):
-                metadata = first
-            cp.read(self.gus_ini, encoding="utf-8-sig")
-
-        for section in ("ServerSettings", "SessionSettings", "MessageOfTheDay"):
-            if not cp.has_section(section):
-                cp.add_section(section)
-
-        values = {
+        # Diese Werte gehoeren dem Panel: Startzeile, RCON, Passwoerter, Ports.
+        # Sie werden bei jedem Start durchgesetzt.
+        erzwingen = {
             "ServerSettings": {
                 "RCONEnabled": "True",
                 "RCONPort": str(self.rcon_port),
                 "ServerAdminPassword": self.admin_pw,
-                "ServerPassword": "",
+                "ServerPassword": self.server_password,
                 "MaxPlayers": str(self.max_players),
-                "ServerPVE": "True",
-                "DifficultyOffset": "1.0",
-                "ServerCrosshair": "True",
-                "ShowMapPlayerLocation": "True",
             },
             "SessionSettings": {
                 "SessionName": self.session_name,
@@ -160,36 +223,28 @@ class Instance:
                 "QueryPort": str(self.query_port),
             },
         }
-        for section, kv in values.items():
+        # Sinnvolle Startwerte: nur setzen, wenn der Schluessel fehlt. Ein
+        # Admin-Wert in der INI bleibt damit stehen.
+        ergaenzen = {
+            "ServerSettings": {
+                "ServerPVE": "True",
+                "DifficultyOffset": "1.0",
+                # Max-Level der wilden Dinos: OverrideOfficialDifficulty x 30 = 300
+                "OverrideOfficialDifficulty": "10.0",
+                "ServerCrosshair": "True",
+                "ShowMapPlayerLocation": "True",
+            },
+        }
+        for section, kv in erzwingen.items():
             for key, val in kv.items():
-                cp.set(section, key, val)
-        with open(self.gus_ini, "w", encoding="utf-8") as fh:
-            if metadata:
-                fh.write(metadata + "\n")
-            cp.write(fh, space_around_delimiters=False)
+                _update_key(self.gus_ini, section, key, val)
+        for section, kv in ergaenzen.items():
+            for key, val in kv.items():
+                _update_key(self.gus_ini, section, key, val, overwrite=False)
 
-        # Mods in Game.ini -> ActiveMods
-        cp2 = configparser.ConfigParser(strict=False)
-        cp2.optionxform = str
-        if os.path.exists(self.game_ini):
-            cp2.read(self.game_ini, encoding="utf-8-sig")
-        # Sektion unabhaengig von der Schreibweise finden: ARK normalisiert beim Start auf
-        # "[/Script/ShooterGame.ShooterGameMode]". Wer stur die Kleinschreibung anlegt,
-        # erzeugt eine zweite Sektion - und ARK liest dann die erste (falsche) ActiveMods-Zeile.
-        ziel = "/script/shootergame.shootergamemode"
-        for vorhanden in cp2.sections():
-            if vorhanden.strip().lower() == ziel:
-                ziel = vorhanden
-                break
-        if not cp2.has_section(ziel):
-            cp2.add_section(ziel)
-        cp2.set(
-            ziel,
-            "ActiveMods",
-            ",".join(str(m) for m in self.mods),
-        )
-        with open(self.game_ini, "w", encoding="utf-8") as fh:
-            cp2.write(fh, space_around_delimiters=False)
+        # Mods in Game.ini -> ActiveMods (nur diese eine Zeile ersetzen)
+        _update_key(self.game_ini, "/Script/ShooterGame.ShooterGameMode",
+                    "ActiveMods", ",".join(str(m) for m in self.mods))
 
     # ------------------------------------------------------------------ JSON
     def save(self, path: str) -> None:

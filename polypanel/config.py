@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 import os
-import shutil
-import time
 
 from .instance import Instance
 
@@ -166,6 +164,25 @@ def _sync_gus_values(inst: Instance, which: str) -> None:
         registry.save(inst)
 
 
+def _write_text(path: str, text: str) -> None:
+    """Text schreiben und die Zeilenenden der vorhandenen Datei beibehalten.
+
+    ARK schreibt die INIs mit CRLF. Ein Neuschreiben mit LF funktioniert zwar,
+    laesst die Datei aber bei jedem Speichern schrumpfen (1 Byte je Zeile) und
+    weicht vom Original ab - deshalb CRLF uebernehmen, wenn sie schon da war.
+    """
+    crlf = False
+    try:
+        with open(path, "rb") as fh:
+            crlf = b"\r\n" in fh.read(65536)
+    except OSError:
+        pass
+    if crlf:
+        text = text.replace("\r\n", "\n").replace("\n", "\r\n")
+    with open(path, "wb") as fh:
+        fh.write(text.encode("utf-8"))
+
+
 def write(inst: Instance, which: str, text: str) -> str:
     if len(text) > MAX_BYTES:
         raise ValueError("Datei zu gross (max %d Bytes)" % MAX_BYTES)
@@ -173,10 +190,9 @@ def write(inst: Instance, which: str, text: str) -> str:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     backup = ""
     if os.path.exists(path):
-        backup = "%s.bak-%s" % (path, time.strftime("%Y%m%d-%H%M%S"))
-        shutil.copy2(path, backup)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(text)
+        from . import backups
+        backup = backups.save_config_copy(inst, path)
+    _write_text(path, text)
     _sync_admin_pw(inst, which)
     _sync_gus_values(inst, which)
     return backup
@@ -268,8 +284,8 @@ def set_value(inst: Instance, which: str, section: str, key: str, value: str) ->
     path = path_for(inst, which)
     backup = ""
     if os.path.exists(path):
-        backup = "%s.bak-%s" % (path, time.strftime("%Y%m%d-%H%M%S"))
-        shutil.copy2(path, backup)
+        from . import backups
+        backup = backups.save_config_copy(inst, path)
         with open(path, encoding="utf-8", errors="replace") as fh:
             lines = fh.read().splitlines()
     else:
@@ -305,7 +321,6 @@ def set_value(inst: Instance, which: str, section: str, key: str, value: str) ->
         if not replaced:
             lines.insert(end, "%s=%s" % (key, value))
 
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
+    _write_text(path, "\n".join(lines) + "\n")
     _sync_admin_pw(inst, which)
     _sync_gus_values(inst, which)
