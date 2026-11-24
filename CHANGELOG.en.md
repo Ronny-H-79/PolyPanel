@@ -1,3 +1,11 @@
+## [0.56] — 2026-11-24
+
+### Changed
+- **The action icons in the file list are boxes now.** Instead of bare little glyphs each action
+  sits in its own field (30×30 px, 34×34 on phones): download outlined in green, delete in red.
+  That makes them easy to hit with a finger.
+- The file list scrolls horizontally on narrow screens instead of squeezing columns.
+
 ## [0.55] — 2026-11-24
 
 ### Fixed

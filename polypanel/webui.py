@@ -216,11 +216,17 @@ button.danger:hover{border-color:var(--err);color:var(--err)}
   border:1px solid rgba(37,230,164,.28);border-radius:8px;padding:12px;resize:none}
 .frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .frow a{text-decoration:none}
-a.fa{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
-  border-radius:5px;opacity:.65;text-decoration:none}
-a.fa:hover{opacity:1;background:rgba(37,230,164,.14)}
-a.fa.dl:hover{background:rgba(37,230,164,.22)}
-a.fa.danger{color:#f06060}
+/* Aktions-Kaestchen in der Dateiliste: eigene Felder statt nackter Symbole */
+a.fa{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;
+  border:1px solid rgba(37,230,164,.25);border-radius:6px;background:rgba(37,230,164,.05);
+  font-size:14px;line-height:1;opacity:.9;text-decoration:none;transition:background .15s,border-color .15s}
+a.fa:hover{opacity:1;border-color:var(--acc);background:rgba(37,230,164,.16)}
+a.fa.dl{color:var(--acc);border-color:rgba(37,230,164,.45)}
+a.fa.danger{color:#f06060;border-color:rgba(240,96,96,.35);background:rgba(240,96,96,.06)}
+a.fa.danger:hover{border-color:#f06060;background:rgba(240,96,96,.18)}
+#dateiListe{overflow-x:auto}
+#dateiListe table{min-width:520px}
+@media (max-width:700px){ a.fa{min-width:34px;height:34px;font-size:16px} }
 .plTile{cursor:pointer}
 .plTile:hover b{color:var(--acc)}
 .plModal{display:none;position:fixed;inset:0;background:rgba(3,7,10,.78);z-index:60;

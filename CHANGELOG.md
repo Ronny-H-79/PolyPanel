@@ -1,3 +1,11 @@
+## [0.56] — 2026-11-24
+
+### Geändert
+- **Aktions-Symbole in der Dateiliste sind jetzt Kästchen.** Statt nackter kleiner Symbole steht
+  jede Aktion in einem eigenen Feld (30×30 px, auf dem Handy 34×34): Herunterladen grün umrandet,
+  Löschen rot. Dadurch sind sie mit dem Finger sicher zu treffen.
+- Die Dateiliste scrollt auf schmalen Bildschirmen waagerecht, statt Spalten zu quetschen.
+
 ## [0.55] — 2026-11-24
 
 ### Behoben
