@@ -77,6 +77,7 @@ class Supervisor:
         self._schedule_mtime = 0.0
         self.state.setdefault("restarts", [])
         self.state.setdefault("last_size", 0)
+        self.state.setdefault("seen_alive", False)
         self.state.setdefault("last_scheduled", "")
 
     # ------------------------------------------------------------------ Checks
@@ -275,6 +276,7 @@ class Supervisor:
         self.inst.snapshot_keep = fresh.snapshot_keep
         self.inst.warn_minutes = fresh.warn_minutes
         self.inst.backups_keep = fresh.backups_keep
+        self.inst.webhook_url = fresh.webhook_url
 
     def tick(self) -> None:
         if os.path.exists(runner.maintenance_lock(self.inst)):
@@ -354,6 +356,9 @@ class Supervisor:
         self._maybe_update_notice()
 
         h = self.health()
+        if h["alive"] and not self.state.get("seen_alive"):
+            self.state["seen_alive"] = True
+            _save_state(self.inst, self.state)
         if not h["alive"]:
             if runner.was_stopped(self.inst):
                 if not self.state.get("stop_notified"):
@@ -372,6 +377,16 @@ class Supervisor:
                                  "installieren (install.sh --user <name>), dann startet er normal. "
                                  "Kein weiterer Neustartversuch.", "crash",
                                  {"Instanz": self.inst.name})
+                return
+            if not self.state.get("seen_alive"):
+                # Frisch hinzugefuegte Instanz: Prozess lief unter diesem Supervisor noch nie.
+                # Kein Absturz - still starten statt falschen Crash-Alarm zu senden.
+                notify(self.inst, "Noch kein laufender Prozess gesehen - starte Erstlauf.")
+                try:
+                    pid = runner.start(self.inst)
+                    notify(self.inst, "gestartet (PID %d)" % pid)
+                except runner.RunnerError as exc:
+                    notify(self.inst, "start fehlgeschlagen: %s" % exc)
                 return
             tail = runner.tail(self.inst.log_path, 12)
             notify_event(self.inst, "Server abgestuerzt",
