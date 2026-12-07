@@ -228,7 +228,7 @@ a{color:var(--acc);text-decoration:none}
 .badge.on{border-color:var(--acc);color:var(--acc)}
 .badge.off{border-color:var(--err);color:var(--err)}
 .badge.warn{border-color:var(--warn);color:var(--warn)}
-main{padding:22px 24px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,240px);justify-content:start}
+main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start}
 main > section{grid-column:span 2}
 section{border:1px solid rgba(64,255,199,.14);border-radius:12px;padding:16px 18px;
 background:linear-gradient(180deg,rgba(14,27,35,.62),rgba(7,14,20,.74));
