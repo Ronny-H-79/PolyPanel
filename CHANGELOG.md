@@ -1,3 +1,12 @@
+## [0.75] - 2026-12-07
+
+- Aktionsknoepfe tragen jetzt Text: STOP, LOESCHEN, MENUE, UPDATE, API, START, RESTART (und
+  INSTALLIEREN bei neuen Instanzen). Vorher waren es reine Symbole, deren Bedeutung man raten
+  musste; die Farbe (rot/blau/gruen) bleibt als Gruppenhinweis erhalten.
+- Handy: die drei Farbgruppen stehen dort als je eine volle Zeile untereinander, die Knoepfe sind
+  52 px hoch und die Beschriftung 11 px statt 8,5 px. Auf schmalen Karten bricht die Leiste um,
+  statt seitlich herauszulaufen.
+
 ## [0.74] - 2026-11-26
 
 - Zeilennummern stehen jetzt als eigene Spalte links neben dem Text. Beim ersten Anlauf wurden sie

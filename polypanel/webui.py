@@ -242,15 +242,16 @@ button.primary{border-color:var(--acc);color:var(--acc)}
 button.danger:hover{border-color:var(--err);color:var(--err)}
 /* Aktionsleiste der Instanzkarten: eine Pille, drei farbige Gruppen
    (rot = anhalten/loeschen, blau = verwalten, gruen = starten). */
-.actbar{display:inline-flex;align-items:stretch;border-radius:999px;overflow:hidden;
-  box-shadow:0 1px 0 rgba(0,0,0,.5);margin-left:auto}
+.actbar{display:inline-flex;align-items:stretch;border-radius:999px;overflow:hidden;flex-wrap:wrap;
+  box-shadow:0 1px 0 rgba(0,0,0,.5);margin-left:auto;max-width:100%}
 .actbar .ag{display:inline-flex;align-items:center;padding:0 2px}
-.actbar button{background:transparent;border:0;border-radius:0;padding:7px 9px;color:#fff;
-  display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.actbar button{background:transparent;border:0;border-radius:0;padding:5px 8px 4px;color:#fff;
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1}
+.actbar button .lb{font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;font-weight:600;opacity:.95}
 .actbar button:hover{background:rgba(255,255,255,.18);color:#fff;border:0}
 .actbar button:disabled{opacity:.38;color:#fff}
 .actbar button:disabled:hover{background:transparent}
-.actbar svg{width:15px;height:15px;fill:currentColor;display:block}
+.actbar svg{width:14px;height:14px;fill:currentColor;display:block}
 .ag-red{background:#c9372c}
 .ag-blue{background:#2065d1}
 .ag-green{background:#1f9d55}
@@ -523,8 +524,16 @@ MOBILE_CSS = """
   textarea{font-size:13px}
   .tabs{padding:8px 10px 0;gap:4px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .tabs button{white-space:nowrap;min-height:38px;font-size:12px}
-  .actbar button{padding:10px 11px}
-  .actbar svg{width:17px;height:17px}
+  /* Handy: die drei Farbgruppen werden zu je einer vollen Zeile.
+     Grosse Schaltflaechen (>=52 px), Beschriftung bleibt lesbar. */
+  .actbar{display:flex;flex-direction:column;width:100%;max-width:100%;margin:10px 0 0;
+    border-radius:8px;box-shadow:none}
+  .actbar .ag{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));padding:0}
+  .actbar .ag button{min-height:52px;padding:8px 4px 7px;gap:5px;width:100%}
+  .actbar .ag > a{display:block;width:100%}
+  .actbar .ag + .ag{border-top:2px solid rgba(3,7,10,.55)}
+  .actbar button .lb{font-size:11px;letter-spacing:.04em}
+  .actbar svg{width:18px;height:18px}
   table{font-size:12.5px}
   .mbox{padding:12px;width:96vw;max-height:90vh;overflow:auto}
   #dateiFull{padding:8px}
@@ -816,10 +825,10 @@ async function load(){
           const off = ' disabled';
           // Eine Pille, drei Gruppen - wie in einem Dateimanager:
           // rot = anhalten/loeschen, blau = verwalten, gruen = starten.
-          const menu = (dis)=>`<a href="/i/${i.name}?token=${encodeURIComponent(T)}" title="${L['common.menu']}"><button${dis} aria-label="${L['common.menu']}">${ICO.menu}</button></a>`;
-          const bStart = (dis)=>`<button onclick="act('${i.name}','start')"${dis} title="${L['common.start']}" aria-label="${L['common.start']}">${ICO.play}</button>`;
-          const bRestart=(dis)=>`<button onclick="act('${i.name}','restart')"${dis} title="${L['common.restart']}" aria-label="${L['common.restart']}">${ICO.restart}</button>`;
-          const bUpdate = (dis)=>`<button onclick="updInst('${i.name}')"${dis} title="${L['common.update']}" aria-label="${L['common.update']}">${ICO.update}</button>`;
+          const menu = (dis)=>`<a href="/i/${i.name}?token=${encodeURIComponent(T)}" title="${L['common.menu']}"><button${dis} aria-label="${L['common.menu']}">${ICO.menu}<span class="lb">${L['common.menu']}</span></button></a>`;
+          const bStart = (dis)=>`<button onclick="act('${i.name}','start')"${dis} title="${L['common.start']}" aria-label="${L['common.start']}">${ICO.play}<span class="lb">${L['common.start']}</span></button>`;
+          const bRestart=(dis)=>`<button onclick="act('${i.name}','restart')"${dis} title="${L['common.restart']}" aria-label="${L['common.restart']}">${ICO.restart}<span class="lb">${L['common.restart']}</span></button>`;
+          const bUpdate = (dis)=>`<button onclick="updInst('${i.name}')"${dis} title="${L['common.update']}" aria-label="${L['common.update']}">${ICO.update}<span class="lb">${L['common.update']}</span></button>`;
           const bApi    = (dis)=>{
             // AsaApi gibt es nur fuer ARK; der Knopf erscheint nur, wenn er etwas zu tun hat
             // (AsaApi fehlt oder es liegt ein Update vor).
@@ -827,14 +836,14 @@ async function load(){
             const _u=i.api_update, _have=i.api_version||'';
             if(_have && !_u) return '';
             const _tip = _u ? L['card.asaapi_new'].replace('{v}', _u.available) : L['card.asaapi_hint'];
-            return `<button class="${_u?'dot':''}" onclick="apiInst('${i.name}')"${dis} title="${_tip}" aria-label="${L['card.asaapi']}">${ICO.plugin}</button>`;
+            return `<button class="${_u?'dot':''}" onclick="apiInst('${i.name}')"${dis} title="${_tip}" aria-label="${L['card.asaapi']}">${ICO.plugin}<span class="lb">${L['card.asaapi']}</span></button>`;
           };
-          const bStop   = (dis)=>`<button onclick="act('${i.name}','stop')"${dis} title="${L['common.stop']}" aria-label="${L['common.stop']}">${ICO.stop}</button>`;
-          const bDel    = (dis)=>`<button onclick="delInst('${i.name}',${i.size_gb||0})"${dis} title="${L['common.delete']}" aria-label="${L['common.delete']}">${ICO.trash}</button>`;
+          const bStop   = (dis)=>`<button onclick="act('${i.name}','stop')"${dis} title="${L['common.stop']}" aria-label="${L['common.stop']}">${ICO.stop}<span class="lb">${L['common.stop']}</span></button>`;
+          const bDel    = (dis)=>`<button onclick="delInst('${i.name}',${i.size_gb||0})"${dis} title="${L['common.delete']}" aria-label="${L['common.delete']}">${ICO.trash}<span class="lb">${L['common.delete']}</span></button>`;
           if(!i.installed)
             return `<div class="actbar">
                       <span class="ag ag-blue">${menu('')}</span>
-                      <span class="ag ag-green"><button class="primary" onclick="install('${i.name}')"${startingNow||stoppingNow?off:''} title="${L['dash.install']}" aria-label="${L['dash.install']}">${ICO.download}</button></span>
+                      <span class="ag ag-green"><button class="primary" onclick="install('${i.name}')"${startingNow||stoppingNow?off:''} title="${L['dash.install']}" aria-label="${L['dash.install']}">${ICO.download}<span class="lb">${L['dash.install']}</span></button></span>
                       <span class="ag ag-red">${bDel(startingNow||stoppingNow?off:'')}</span>
                     </div>
                     ${i.game==='ark'?`<div class="meta" style="flex-basis:100%;margin-top:6px">${L['dash.install_asaapi']}</div>`:''}`;

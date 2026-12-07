@@ -1,3 +1,11 @@
+## [0.75] - 2026-12-07
+
+- Action buttons now carry text labels: STOP, DELETE, MENU, UPDATE, API, START, RESTART (and
+  INSTALL for new instances). They used to be icons only, so their meaning had to be guessed; the
+  colour grouping (red/blue/green) is unchanged.
+- Mobile: the three colour groups stack as full-width rows, buttons are 52 px high and the label is
+  11 px instead of 8.5 px. On narrow cards the bar wraps instead of overflowing.
+
 ## [0.74] - 2026-11-26
 
 - Line numbers now form a column to the left of the text. The first attempt rendered them as a row of
