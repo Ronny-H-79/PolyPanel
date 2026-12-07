@@ -325,11 +325,11 @@ padding:6px 0;border-top:1px solid #12241f}
 .setrow input[type=text],.setrow input[type=number]{margin:0}
 .setrow .bool{display:flex;justify-content:flex-end}
 .setrow input[type=checkbox]{width:auto;transform:scale(1.25);margin:0}
-.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,430px);justify-content:start;padding:24px 24px 24px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start;padding:24px 24px 24px}
 .cardgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .cardmain{display:flex;flex-direction:column;gap:10px;min-width:0}
 @container (min-width:560px){.cardgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
-@media (min-width:900px){.card.running{grid-column:span 2}}
+@media (min-width:900px){.card{grid-column:span 2}}
 .hdr-icons{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .iconlink{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
 border:1px solid #1d3a32;border-radius:6px;background:#0b1116;transition:filter .15s,border-color .15s}
@@ -513,6 +513,7 @@ MOBILE_CSS = """
   main{padding:10px;gap:10px;grid-template-columns:1fr}
   section{padding:12px}
   .cards{grid-template-columns:1fr;padding:10px;gap:10px}
+  .card,.card.running{grid-column:auto}
   .card{padding:12px}
   .stats{grid-template-columns:repeat(2,1fr)}
   .setrow{grid-template-columns:1fr;gap:4px}
