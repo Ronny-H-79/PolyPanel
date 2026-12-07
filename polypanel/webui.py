@@ -228,7 +228,8 @@ a{color:var(--acc);text-decoration:none}
 .badge.on{border-color:var(--acc);color:var(--acc)}
 .badge.off{border-color:var(--err);color:var(--err)}
 .badge.warn{border-color:var(--warn);color:var(--warn)}
-main{padding:22px 24px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+main{padding:22px 24px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,240px);justify-content:start}
+main > section{grid-column:span 2}
 section{border:1px solid rgba(64,255,199,.14);border-radius:12px;padding:16px 18px;
 background:linear-gradient(180deg,rgba(14,27,35,.62),rgba(7,14,20,.74));
 backdrop-filter:blur(14px) saturate(115%);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
@@ -511,6 +512,7 @@ MOBILE_CSS = """
   .hostbar button{min-height:34px;font-size:12px;padding:6px 9px}
   .hdr-icons{gap:6px}
   main{padding:10px;gap:10px;grid-template-columns:1fr}
+  main > section{grid-column:auto}
   section{padding:12px}
   .cards{grid-template-columns:1fr;padding:10px;gap:10px}
   .card,.card.running{grid-column:auto}
