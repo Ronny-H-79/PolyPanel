@@ -325,7 +325,7 @@ padding:6px 0;border-top:1px solid #12241f}
 .setrow input[type=text],.setrow input[type=number]{margin:0}
 .setrow .bool{display:flex;justify-content:flex-end}
 .setrow input[type=checkbox]{width:auto;transform:scale(1.25);margin:0}
-.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding:24px 24px 24px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,430px);justify-content:start;padding:24px 24px 24px}
 .cardgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .cardmain{display:flex;flex-direction:column;gap:10px;min-width:0}
 @container (min-width:560px){.cardgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
