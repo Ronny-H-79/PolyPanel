@@ -839,7 +839,7 @@ async function load(){
             return `<button class="${_u?'dot':''}" onclick="apiInst('${i.name}')"${dis} title="${_tip}" aria-label="${L['card.asaapi']}">${ICO.plugin}<span class="lb">${L['card.asaapi']}</span></button>`;
           };
           const bStop   = (dis)=>`<button onclick="act('${i.name}','stop')"${dis} title="${L['common.stop']}" aria-label="${L['common.stop']}">${ICO.stop}<span class="lb">${L['common.stop']}</span></button>`;
-          const bDel    = (dis)=>`<button onclick="delInst('${i.name}',${i.size_gb||0})"${dis} title="${L['common.delete']}" aria-label="${L['common.delete']}">${ICO.trash}<span class="lb">${L['common.delete']}</span></button>`;
+          const bDel    = (dis)=>`<button onclick="delInst('${i.name}',${i.size_gb||0})"${dis} title="${L['common.delete']}" aria-label="${L['common.delete']}">${ICO.trash}<span class="lb">${L['common.delete']||L['common.remove']||'Löschen'}</span></button>`;
           if(!i.installed)
             return `<div class="actbar">
                       <span class="ag ag-blue">${menu('')}</span>
