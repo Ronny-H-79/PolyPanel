@@ -1,3 +1,12 @@
+## [0.77] - 2026-12-08
+
+### Behoben
+- Karten zeigten „Startet", obwohl der Server seit Stunden lief: die Bereitschaft wurde bei jedem
+  Abruf neu aus den letzten 64 KB des Logs gelesen, der Marker „has successfully started" war dort
+  laengst herausgerutscht. Jetzt merkt sich das Panel die erkannte Bereitschaft zusammen mit der PID
+  (neue PID = Neustart, dann wird neu geprueft); ein Prozess, der laenger als fuenf Minuten laeuft,
+  gilt ebenfalls als bereit. Beim Stoppen wird die Markierung entfernt.
+
 ## [0.76] - 2026-12-08
 
 ### Geändert

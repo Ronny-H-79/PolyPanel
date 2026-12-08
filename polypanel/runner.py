@@ -455,10 +455,11 @@ def stop(inst: Instance, timeout: int = 45) -> str:
 
 
 def _cleanup(inst: Instance) -> None:
-    try:
-        os.unlink(inst.pid_file)
-    except OSError:
-        pass
+    for datei in (inst.pid_file, ready_file(inst)):
+        try:
+            os.unlink(datei)
+        except OSError:
+            pass
 
 
 def tail(path: str, lines: int = 20) -> list[str]:
@@ -481,21 +482,67 @@ def server_ready(inst: Instance) -> bool:
         return False
 
 
+def ready_file(inst: Instance) -> str:
+    return os.path.join(inst.directory, ".PolyPanel.ready")
+
+
+def _pid_alter(pid: int) -> float:
+    """Laufzeit des Prozesses in Sekunden (0.0, wenn nicht lesbar)."""
+    try:
+        with open("/proc/%d/stat" % pid, encoding="utf-8") as fh:
+            felder = fh.read().rsplit(") ", 1)[1].split()
+        start_ticks = float(felder[19])          # Feld 22 = starttime
+        hz = os.sysconf("SC_CLK_TCK")
+        with open("/proc/uptime", encoding="utf-8") as fh:
+            system_uptime = float(fh.read().split()[0])
+        return system_uptime - start_ticks / hz
+    except (OSError, ValueError, IndexError):
+        return 0.0
+
+
+def _ready_merken(inst: Instance, pid: int) -> None:
+    try:
+        with open(ready_file(inst), "w", encoding="utf-8") as fh:
+            fh.write(str(pid))
+    except OSError:
+        pass
+
+
 def ark_server_ready(inst: Instance) -> bool:
-    """Bereit = Marker nach dem letzten 'Log file open' und kein 'Log file closed' danach."""
+    """Bereit = Marker nach dem letzten 'Log file open' und kein 'Log file closed' danach.
+
+    Der Marker steht nur einmal beim Hochfahren im Log. Nach ein paar Stunden ist er aus
+    dem gelesenen Ende (letzte 64 KB) herausgerutscht - die Karte zeigte dann dauerhaft
+    "Startet", obwohl der Server lief. Deshalb wird eine einmal erkannte Bereitschaft mit
+    der PID gemerkt (andere PID = Neustart, dann neu pruefen). Laeuft der Prozess schon
+    laenger als fuenf Minuten, gilt er ebenfalls als bereit.
+    """
+    pid = read_pid(inst)
+    if pid is None:
+        return False
+    try:
+        with open(ready_file(inst), encoding="utf-8") as fh:
+            if fh.read().strip() == str(pid):
+                return True
+    except OSError:
+        pass
     lines = tail(inst.log_path, 3000)
     start = -1
     for idx in range(len(lines) - 1, -1, -1):
         if "Log file open" in lines[idx]:
             start = idx
             break
-    if start < 0:
-        return False
-    for line in lines[start + 1:]:
-        if "Log file closed" in line:
-            return False
-        if "has successfully started" in line:
-            return True
+    if start >= 0:
+        for line in lines[start + 1:]:
+            if "Log file closed" in line:
+                return False
+            if "has successfully started" in line:
+                _ready_merken(inst, pid)
+                return True
+    # Marker nicht (mehr) im Log-Fenster: ein Server, der seit Minuten laeuft, ist bereit.
+    if _pid_alter(pid) > 300:
+        _ready_merken(inst, pid)
+        return True
     return False
 
 

@@ -1,3 +1,12 @@
+## [0.77] - 2026-12-08
+
+### Fixed
+- Cards showed "Starting" although the server had been up for hours: readiness was re-read from the
+  last 64 KB of the log on every status call, and the "has successfully started" marker had long
+  scrolled out of that window. The panel now remembers the detected readiness together with the PID
+  (a new PID means a restart, so it checks again); a process running for more than five minutes also
+  counts as ready. The marker is removed on stop.
+
 ## [0.76] - 2026-12-08
 
 ### Changed
