@@ -401,7 +401,10 @@ body[data-game] main > section:not(#filessec){max-width:494px}
 body[data-game] #filessec table{table-layout:auto;width:100%}
 body[data-game] #filessec td.fsize{width:1%;white-space:nowrap;text-align:right;padding-left:12px !important}
 body[data-game] #filessec td.fdate{width:1%;white-space:nowrap;text-align:right;padding-left:12px !important}
-body[data-game] #filessec td.fakt{width:1%;white-space:nowrap;padding-left:12px !important}
+/* Die Aktions-Zelle bleibt eine echte Tabellenzelle (table-cell). display:flex auf
+   dem <td> plus width:1% laesst die Symbole untereinander umbrechen - die Icons
+   stecken deshalb in einem eigenen inline-flex-Streifen (siehe .fakt-icons). */
+body[data-game] #filessec td.fakt{width:1%;white-space:nowrap;text-align:right;padding-left:12px !important}
 
 /* Nur der Dateien-Bereich darf ueber alle Spalten der Zeile laufen;
    alle anderen Tabs bleiben wie sie sind. */
@@ -445,6 +448,8 @@ button.danger:hover{border-color:var(--err);color:var(--err)}
   border:1px solid rgba(37,230,164,.28);border-radius:8px;padding:12px;resize:none}
 .frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .frow a{text-decoration:none}
+/* Aktions-Streifen in der Dateiliste: eine Zeile, rechtsbuendig, ohne Umbruch */
+.fakt-icons{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
 /* Aktions-Kaestchen in der Dateiliste: eigene Felder statt nackter Symbole */
 a.fa{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;
   border:1px solid rgba(37,230,164,.25);border-radius:6px;background:rgba(37,230,164,.05);
@@ -740,7 +745,10 @@ MOBILE_CSS = """
   #dateiListe td.fname{grid-area:name;min-width:0;overflow-wrap:anywhere;font-size:14px}
   #dateiListe td.fsize{grid-area:size;text-align:right;opacity:.75}
   #dateiListe td.fdate{grid-area:date;font-size:11px;opacity:.55}
-  #dateiListe td.fakt{grid-area:akt;justify-self:stretch;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding-top:6px !important}
+  /* width:auto !important: die Desktop-Regel (width:1%) wuerde die Zelle sonst auf
+     wenige Pixel quetschen und die Symbole wieder untereinander stapeln. */
+  #dateiListe td.fakt{grid-area:akt;justify-self:stretch;width:auto !important;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding-top:6px !important}
+  #dateiListe .fakt-icons{flex-wrap:wrap;justify-content:flex-end;min-width:0}
   /* Aktions-Kaestchen fingerfreundlich */
   a.fa{min-width:36px;height:36px;font-size:16px}
   /* Log lesbar statt winzig */
@@ -1874,7 +1882,7 @@ async function dateien(pfad){
       <td class="fname" style="padding:5px 8px">${name}</td>
       <td class="fsize" style="padding:5px 8px;text-align:right;white-space:nowrap;opacity:.8">${e.ordner?'':dGroesse(e.groesse)}</td>
       <td class="fdate" style="padding:5px 8px;white-space:nowrap;opacity:.6">${datum}</td>
-      <td class="fakt frow" style="padding:5px 8px;white-space:nowrap">${aktionen}</td></tr>`;
+      <td class="fakt" style="padding:5px 8px;white-space:nowrap"><span class="fakt-icons">${aktionen}</span></td></tr>`;
   }).join('');
   document.getElementById('dateiListe').innerHTML = (d.eintraege||[]).length
     ? `<table style="width:100%;border-collapse:collapse;font-size:13px">${zeilen}</table>`

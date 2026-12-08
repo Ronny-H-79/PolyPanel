@@ -1,3 +1,15 @@
+## [0.76] - 2026-12-08
+
+### Behoben
+- Datei-Liste: Aktions-Symbole stehen wieder nebeneinander rechts in der Zeile — am Desktop in
+  einer Reihe, auf dem Handy umbrechend, aber nie mehr untereinander. Ursache: die Zelle war
+  gleichzeitig auf `width:1%` gesetzt und ein Flex-Container; dadurch bekam jedes Symbol eine
+  eigene Zeile und die Zeilen wuchsen auf 145 px. Die Symbole sitzen jetzt in einem eigenen
+  `inline-flex`-Streifen (`.fakt-icons`), die Zelle bleibt `table-cell` (mit `width:auto` in der
+  schmalen Ansicht).
+- Datei-Tabelle: Name bekommt die Breite, Groesse/Datum/Aktionen bleiben kompakt und rechtsbuendig;
+  Datum und Symbole kleben nicht mehr aneinander.
+
 ## [0.75] - 2026-12-07
 
 - Aktionsknoepfe tragen jetzt Text: STOP, LOESCHEN, MENUE, UPDATE, API, START, RESTART (und

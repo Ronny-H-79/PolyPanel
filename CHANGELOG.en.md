@@ -1,3 +1,14 @@
+## [0.76] - 2026-12-08
+
+### Fixed
+- File list: action icons sit side by side on the right again — one row on desktop, wrapping on
+  mobile, but never stacked. Cause: the cell was `width:1%` and a flex container at the same time,
+  so each icon got its own line and rows grew to 145 px. The icons now live in their own
+  `inline-flex` strip (`.fakt-icons`) while the cell stays `table-cell` (`width:auto` in the narrow
+  view).
+- File table: the name gets the width, size/date/actions stay compact and right-aligned; date and
+  icons no longer run into each other.
+
 ## [0.75] - 2026-12-07
 
 - Action buttons now carry text labels: STOP, DELETE, MENU, UPDATE, API, START, RESTART (and
