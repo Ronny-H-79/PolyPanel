@@ -1,3 +1,11 @@
+## [0.77] - 2026-12-08
+
+### Behoben
+- Instanz-Seite: alle Tabs (Uebersicht, Einstellungen, Mods, Dateien, Verwaltung) nutzen jetzt die
+  volle Fensterbreite. Vorher war jede Karte auf 494 px begrenzt, rechts blieb die halbe Seite leer.
+  Die Karten laufen in einer Spalte ueber die ganze Zeile, Formularfelder wachsen bis 320 px mit,
+  am Handy bleibt es eine Spalte.
+
 ## [0.76] - 2026-12-08
 
 ### Behoben

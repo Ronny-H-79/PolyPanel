@@ -1,3 +1,11 @@
+## [0.77] - 2026-12-08
+
+### Fixed
+- Instance page: every tab (Overview, Settings, Mods, Files, Administration) now uses the full window
+  width. Each card used to be capped at 494 px, leaving the right half of the page empty. Cards span
+  the whole row in a single column, form fields grow up to 320 px, and the mobile view stays
+  single-column.
+
 ## [0.76] - 2026-12-08
 
 ### Fixed

@@ -390,11 +390,14 @@ a{color:var(--acc);text-decoration:none}
 .badge.warn{border-color:var(--warn);color:var(--warn)}
 main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start}
 
-/* Instanz-Seite: Spalten duerfen sich fuellen, damit der Datei-Bereich
-   die ganze Breite bekommen kann. Dashboard bleibt unberuehrt. */
-body[data-game] main{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-body[data-game] #filessec{grid-column:1/-1}
-body[data-game] main > section:not(#filessec){max-width:494px}
+/* Instanz-Seite: ALLE Tabs laufen ueber die volle Breite. Die 240-px-Spalten des
+   Dashboards plus eine 494-px-Begrenzung liessen rechts eine grosse leere Flaeche
+   stehen (Uebersicht, Einstellungen, Mods, Verwaltung waren alle betroffen).
+   Eine Spalte, jede Karte ueber die ganze Zeile; Dashboard bleibt unberuehrt. */
+body[data-game] main{grid-template-columns:minmax(0,1fr);align-items:start}
+body[data-game] main > section{grid-column:1/-1;min-width:0;max-width:none}
+/* Formularfelder duerfen mitwachsen, aber nicht auf Kosten der Beschriftung */
+body[data-game] .setrow{grid-template-columns:minmax(0,1fr) minmax(190px,320px)}
 
 /* Datei-Tabelle: Name bekommt den Platz, Groesse/Datum/Aktionen bleiben
    kompakt und rechtsbuendig - so entstehen keine Luecken und nichts wird abgeschnitten. */
@@ -406,8 +409,8 @@ body[data-game] #filessec td.fdate{width:1%;white-space:nowrap;text-align:right;
    stecken deshalb in einem eigenen inline-flex-Streifen (siehe .fakt-icons). */
 body[data-game] #filessec td.fakt{width:1%;white-space:nowrap;text-align:right;padding-left:12px !important}
 
-/* Nur der Dateien-Bereich darf ueber alle Spalten der Zeile laufen;
-   alle anderen Tabs bleiben wie sie sind. */
+/* Dashboard: Karten zu zweit nebeneinander; auf Instanz-Seiten greift oben
+   bereits die Regel ueber die volle Breite. */
 #filessec{grid-column:1/-1}
 main > section{grid-column:span 2}
 section{border:1px solid rgba(64,255,199,.14);border-radius:12px;padding:16px 18px;
@@ -701,7 +704,8 @@ MOBILE_CSS = """
   .card,.card.running{grid-column:auto}
   .card{padding:12px}
   .stats{grid-template-columns:repeat(2,1fr)}
-  .setrow{grid-template-columns:1fr;gap:4px}
+  /* Handy: eine Spalte (hebt die Instanz-Regel fuer breite Formularfelder aus) */
+  body[data-game] .setrow,.setrow{grid-template-columns:1fr;gap:4px}
   .setrow input,.setrow select{width:100%}
   .kv{grid-template-columns:1fr;gap:0}
   .kv span:nth-child(odd){margin-top:7px;font-size:11px}
