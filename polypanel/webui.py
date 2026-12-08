@@ -389,6 +389,10 @@ a{color:var(--acc);text-decoration:none}
 .badge.off{border-color:var(--err);color:var(--err)}
 .badge.warn{border-color:var(--warn);color:var(--warn)}
 main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start}
+/* Instanz-Seite: Abschnitte sollen die volle Breite nutzen (die 240-px-Spalten
+   des Dashboards liessen rechts eine leere Spalte stehen) */
+body[data-game] main{grid-template-columns:minmax(0,1fr)}
+body[data-game] main > section{grid-column:1/-1;min-width:0}
 main > section{grid-column:span 2}
 section{border:1px solid rgba(64,255,199,.14);border-radius:12px;padding:16px 18px;
 background:linear-gradient(180deg,rgba(14,27,35,.62),rgba(7,14,20,.74));
@@ -488,7 +492,10 @@ padding:6px 0;border-top:1px solid #12241f}
 .setrow input[type=checkbox]{width:auto;transform:scale(1.25);margin:0}
 .cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start;padding:24px 24px 24px}
 .cardgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+#filessec .cardgrid{grid-template-columns:minmax(0,1fr)}
 .cardmain{display:flex;flex-direction:column;gap:10px;min-width:0}
+table{table-layout:auto}
+td.fakt{white-space:normal;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 @container (min-width:560px){.cardgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
 @media (min-width:900px){.card{grid-column:span 2}}
 .hdr-icons{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
@@ -710,6 +717,8 @@ MOBILE_CSS = """
   /* Grid-Elemente duerfen schrumpfen, sonst schiebt die Tabelle die Seite breit */
   section,.card,main>section{min-width:0}
   #dateiListe{max-width:100%;overflow-x:hidden}
+  /* Datei-Liste: Aktionen duerfen nicht aus der Karte laufen */
+  #dateiListe td.fakt{white-space:normal}
   /* Statt seitlich zu scrollen: Name oben, Aktionen darunter */
   #dateiListe table{min-width:0;display:block}
   #dateiListe tbody{display:block}
