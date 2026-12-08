@@ -27,7 +27,66 @@ from . import report as report_mod
 from . import snapshots as snap
 from . import whitelist as wl
 from .instance import Instance
-from .paths import TOKEN_PATH
+from .paths import CONF_DIR, TOKEN_PATH
+
+# --- Hintergrundbild (eigenes Bild statt/an Stelle der animierten Grafik) ---
+UI_CFG = os.path.join(CONF_DIR, "ui.json")
+BG_DIR = os.path.join(CONF_DIR, "bg")
+BG_MAX = 6 * 1024 * 1024
+
+
+def _bg_datei():
+    try:
+        for name in sorted(os.listdir(BG_DIR)):
+            if name.startswith("hintergrund."):
+                return os.path.join(BG_DIR, name)
+    except OSError:
+        pass
+    return None
+
+
+def ui_settings() -> dict:
+    try:
+        with open(UI_CFG, encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        d = {}
+    return {"bg": bool(_bg_datei()), "abdunkeln": float(d.get("abdunkeln", 0.55)),
+            "version": int(d.get("version") or 0)}
+
+
+def _ui_save(**werte) -> dict:
+    d = ui_settings()
+    d.update(werte)
+    d["version"] = int(time.time())
+    os.makedirs(CONF_DIR, exist_ok=True)
+    tmp = UI_CFG + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(d, fh)
+    os.replace(tmp, UI_CFG)
+    return d
+
+
+def set_background(data_url: str) -> dict:
+    import base64
+    if not isinstance(data_url, str) or "," not in data_url:
+        raise ValueError("Bild fehlt")
+    kopf, _, b64 = data_url.partition(",")
+    roh = base64.b64decode(b64, validate=False)
+    if len(roh) > BG_MAX:
+        raise ValueError("Bild zu gross (max. 6 MB)")
+    if not (roh[:3] == b"\xff\xd8\xff" or roh[:8] == b"\x89PNG\r\n\x1a\n"
+            or roh[:4] == b"RIFF"):
+        raise ValueError("Das ist kein Bild (JPG, PNG oder WEBP)")
+    endung = ".png" if roh[:4] == b"\x89PNG" else (".webp" if roh[:4] == b"RIFF" else ".jpg")
+    os.makedirs(BG_DIR, exist_ok=True)
+    for alt_name in os.listdir(BG_DIR):
+        os.remove(os.path.join(BG_DIR, alt_name))
+    ziel = os.path.join(BG_DIR, "hintergrund" + endung)
+    with open(ziel, "wb") as fh:
+        fh.write(roh)
+    os.chmod(ziel, 0o644)
+    return _ui_save()
 
 RE_PLAYER = re.compile(r"^\s*(\d+)\.\s*(.+?)\s*,\s*([0-9A-Za-z]{15,32})\s*$")
 INSTALLS: dict[str, dict] = {}
@@ -68,6 +127,9 @@ _POST_ROUTES: dict[str, str] = {
     "/api/restart": "_post_server",
     "/api/schedule": "_post_schedule",
     "/api/selfupdate": "_post_selfupdate",
+    "/api/ui/bg": "_post_ui",
+    "/api/ui/bg/off": "_post_ui",
+    "/api/ui/dim": "_post_ui",
     "/api/settings": "_post_settings",
     "/api/sftp": "_post_sftp",
     "/api/snapshot": "_post_snapshots",
@@ -216,6 +278,8 @@ background-attachment:fixed}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
 background:radial-gradient(135% 100% at 50% 40%, transparent 58%, rgba(2,6,10,.42) 100%)}
 #bg{position:fixed;inset:0;z-index:0;opacity:1}
+#bgpic{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;display:none}
+#bgdim{position:fixed;inset:0;z-index:1;background:#06090e;opacity:0;pointer-events:none}
 header,main,.cards{position:relative;z-index:2}
 header{padding:16px 24px;border-bottom:1px solid #16302a;display:flex;gap:14px;align-items:center;
 flex-wrap:wrap;background:rgba(7,17,23,.58);backdrop-filter:blur(12px) saturate(120%);
@@ -660,6 +724,7 @@ DASH = """<!doctype html><html lang="__LANG__"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>PolyPanel</title>
 <style>""" + SHARED_CSS + MOBILE_CSS + """</style></head><body>
 <canvas id="bg"></canvas>
+<div id="bgpic"></div><div id="bgdim"></div>
 <header><h1>PolyPanel</h1><span class="badge" id="cnt">…</span>
 <span class="badge" data-t="dash.dashboard">Dashboard</span>
 <span class="hostbar"><span id="hostcpu">CPU –</span><span id="hostram">RAM –</span>
@@ -758,6 +823,64 @@ document.addEventListener('pointerdown', () => { window.__pressed = 1; }, true);
 window.addEventListener('blur', () => { window.__pressed = 0; });
 
 const api=(p,o)=>fetch(p+(p.includes('?')?'&':'?')+'token='+encodeURIComponent(T),o).then(r=>r.text());
+/* ---- Hintergrundbild: eigenes Bild statt animierter Grafik ---- */
+function bgAnwenden(c){
+  const pic=document.getElementById('bgpic'), dim=document.getElementById('bgdim'),
+        cv=document.getElementById('bg');
+  if(!pic) return;
+  if(c && c.bg){
+    pic.style.backgroundImage="url('/ui-bg?v="+(c.version||0)+"&token='+encodeURIComponent(T)+')";
+    pic.style.display='block';
+    dim.style.opacity=(c.abdunkeln==null?0.55:c.abdunkeln);
+    if(cv) cv.style.display='none';
+  }else{
+    pic.style.backgroundImage='none'; pic.style.display='none'; dim.style.opacity=0;
+    if(cv) cv.style.display='';
+  }
+}
+async function bgInit(){
+  try{ const c=JSON.parse(await api('/api/ui')); bgAnwenden(c);
+    const r=document.getElementById('bgDimRange');
+    if(r) r.value=Math.round(((c.abdunkeln==null?0.55:c.abdunkeln))*100);
+  }catch(e){}
+}
+function bgVerkleinern(datei,breite=1920,quali=0.85){
+  return new Promise((ok,fehler)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const f=Math.min(1,breite/img.width), cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*f); cv.height=Math.round(img.height*f);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      ok(cv.toDataURL('image/jpeg',quali));
+    };
+    img.onerror=()=>fehler(new Error('Bild nicht lesbar'));
+    img.src=URL.createObjectURL(datei);
+  });
+}
+async function bgHochladen(datei){
+  if(!datei) return;
+  const msg=document.getElementById('bgMsg'); if(msg) msg.textContent='laedt ...';
+  try{
+    const data=await bgVerkleinern(datei);
+    const c=JSON.parse(await api('/api/ui/bg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})}));
+    bgAnwenden(c); if(msg) msg.textContent='gesetzt';
+  }catch(e){ if(msg) msg.textContent=''; }
+}
+async function bgRemove(){
+  try{ const c=JSON.parse(await api('/api/ui/bg/off',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}));
+    bgAnwenden(c); const msg=document.getElementById('bgMsg'); if(msg) msg.textContent='entfernt';
+  }catch(e){}
+}
+bgInit();
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='bgFile') bgHochladen(e.target.files[0]); });
+let bgDimTimer=null;
+document.addEventListener('input',e=>{
+  if(!e.target||e.target.id!=='bgDimRange') return;
+  const w=(+e.target.value||0)/100; const dim=document.getElementById('bgdim');
+  if(dim) dim.style.opacity=w;
+  clearTimeout(bgDimTimer);
+  bgDimTimer=setTimeout(()=>{ api('/api/ui/dim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({abdunkeln:w})}).catch(()=>{}); },400);
+});
 let DATA=[];
 let LOGTIMER=null, LOGS={};   // Karten-Log: Timer und letzte Zeilen je Instanz
 function fmtUp(s){ if(!s) return '–'; const h=Math.floor(s/3600), m=Math.floor(s%3600/60);
@@ -1168,6 +1291,15 @@ applyLang(); load(); loadHost(); checkPolyPanel(); setInterval(load,3000); setIn
   </div>
   <div id="plBody" class="plBody">…</div>
 </div></div>
+<div class="card" style="grid-column:1/-1">
+  <b>Hintergrund</b>
+  <div class="row" style="align-items:center;gap:10px;margin-top:6px">
+    <input type="file" id="bgFile" accept="image/*">
+    <label class="meta">Abdunkeln <input type="range" id="bgDimRange" min="0" max="95" value="55"></label>
+    <button onclick="bgRemove()">Hintergrund entfernen</button>
+    <span class="meta" id="bgMsg"></span>
+  </div>
+</div>
 <script>
 function closePlayers(){ document.getElementById('plModal').classList.remove('on'); }
 function plRow(inst, pl){
@@ -1225,6 +1357,7 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
 """ + MOBILE_CSS + """
 </style></head><body data-game="__GAME__">
 <canvas id="bg"></canvas>
+<div id="bgpic"></div><div id="bgdim"></div>
 <div class="modal" id="modal" onclick="if(event.target.id==='modal')closeModal()">
   <div class="mbox">
     <button class="close" onclick="closeModal()">×</button>
@@ -1430,6 +1563,16 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
     <div class="row" style="margin-top:6px">
       <button class="primary" onclick="saveCluster()" data-t="common.save">Speichern</button>
       <span class="meta" id="clmsg"></span>
+    </div>
+  </section>
+
+  <section class="tab tab-settings"><h2>Hintergrund</h2>
+    <p class="meta">Eigenes Bild als Hintergrund dieser Seite. Ohne Bild bleibt die animierte Grafik.</p>
+    <div class="row" style="align-items:center;gap:10px">
+      <input type="file" id="bgFile" accept="image/*">
+      <label class="meta">Abdunkeln <input type="range" id="bgDimRange" min="0" max="95" value="55"></label>
+      <button onclick="bgRemove()">Hintergrund entfernen</button>
+      <span class="meta" id="bgMsg"></span>
     </div>
   </section>
 
@@ -3017,6 +3160,7 @@ LICENSE_PAGE = """<!doctype html><html lang="__LANG__"><head><meta charset="utf-
 #dateiFull .lnrwrap textarea{resize:none;height:auto}
 </style></head><body>
 <canvas id="bg"></canvas>
+<div id="bgpic"></div><div id="bgdim"></div>
 <header><h1>PolyPanel</h1><span class="badge" data-t="license.title">__TITLE__</span>
 <span class="hostbar"><a href="/?token=__TOK__"><button>← Dashboard</button></a></span>""" + HEADER_ICONS + """</header>
 <main>
@@ -3543,6 +3687,26 @@ class Handler(BaseHTTPRequestHandler):
         # keep_blank_values: ein geleertes Feld (z. B. Uhrzeiten) muss auch geleert ankommen
         path, q = u.path, urllib.parse.parse_qs(u.query, keep_blank_values=True)
         tok = q.get("token", [""])[0]
+
+        if path == "/api/ui":
+            self._json(ui_settings())
+            return
+        if path == "/ui-bg":
+            pfad = _bg_datei()
+            if not pfad:
+                self._send(404, b"kein Hintergrund")
+                return
+            with open(pfad, "rb") as fh:
+                data = fh.read()
+            ctype = "image/png" if pfad.endswith(".png") else (
+                "image/webp" if pfad.endswith(".webp") else "image/jpeg")
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(data)
+            return
 
         if path == "/":
             games_opts = "".join('<option value="%s">%s</option>' % (k, v)
@@ -4666,6 +4830,28 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:  # noqa: BLE001
                 self._send(200, ("$ %s\nRCON-Fehler: %s" % (cmd, exc)).encode())
             return
+
+    def _post_ui(self, path: str, q: dict) -> None:
+        """Hintergrundbild setzen/entfernen und Abdunkelung speichern."""
+        length = int(self.headers.get("Content-Length") or 0)
+        roh = self.rfile.read(length).decode("utf-8", "replace") if length else "{}"
+        try:
+            daten = json.loads(roh or "{}")
+        except ValueError:
+            daten = {}
+        try:
+            if path == "/api/ui/bg":
+                set_background(daten.get("data") or "")
+            elif path == "/api/ui/bg/off":
+                for name in (os.listdir(BG_DIR) if os.path.isdir(BG_DIR) else []):
+                    os.remove(os.path.join(BG_DIR, name))
+                _ui_save()
+            elif path == "/api/ui/dim":
+                wert = float(daten.get("abdunkeln", 0.55))
+                _ui_save(abdunkeln=max(0.0, min(0.95, wert)))
+            self._json(ui_settings())
+        except Exception as exc:  # noqa: BLE001
+            self._send(400, str(exc).encode())
 
     def _post_settings(self, path: str, q: dict) -> None:
         """Instanz-Einstellungen: Ports, Passwörter, Automatik."""
