@@ -389,6 +389,16 @@ a{color:var(--acc);text-decoration:none}
 .badge.off{border-color:var(--err);color:var(--err)}
 .badge.warn{border-color:var(--warn);color:var(--warn)}
 main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start}
+
+/* Instanz-Seite: Spalten duerfen sich fuellen, damit der Datei-Bereich
+   die ganze Breite bekommen kann. Dashboard bleibt unberuehrt. */
+body[data-game] main{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+body[data-game] #filessec{grid-column:1/-1}
+body[data-game] main > section:not(#filessec){max-width:494px}
+
+/* Nur der Dateien-Bereich darf ueber alle Spalten der Zeile laufen;
+   alle anderen Tabs bleiben wie sie sind. */
+#filessec{grid-column:1/-1}
 main > section{grid-column:span 2}
 section{border:1px solid rgba(64,255,199,.14);border-radius:12px;padding:16px 18px;
 background:linear-gradient(180deg,rgba(14,27,35,.62),rgba(7,14,20,.74));
