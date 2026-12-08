@@ -389,10 +389,6 @@ a{color:var(--acc);text-decoration:none}
 .badge.off{border-color:var(--err);color:var(--err)}
 .badge.warn{border-color:var(--warn);color:var(--warn)}
 main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start}
-/* Instanz-Seite: Abschnitte sollen die volle Breite nutzen (die 240-px-Spalten
-   des Dashboards liessen rechts eine leere Spalte stehen) */
-body[data-game] main{grid-template-columns:minmax(0,1fr)}
-body[data-game] main > section{grid-column:1/-1;min-width:0}
 main > section{grid-column:span 2}
 section{border:1px solid rgba(64,255,199,.14);border-radius:12px;padding:16px 18px;
 background:linear-gradient(180deg,rgba(14,27,35,.62),rgba(7,14,20,.74));
@@ -678,12 +674,9 @@ MOBILE_CSS = """
   .hostbar span{white-space:nowrap}
   .hostbar button{min-height:34px;font-size:12px;padding:6px 9px}
   .hdr-icons{gap:6px}
-  main{padding:6px;gap:8px;grid-template-columns:1fr}
+  main{padding:10px;gap:10px;grid-template-columns:1fr}
   main > section{grid-column:auto}
   section{padding:10px}
-  /* Schmale Ansicht: eine Spalte, damit Karten (z. B. Dateien) die volle Breite bekommen */
-  .cardgrid{grid-template-columns:1fr !important}
-  .cardmain{min-width:0}
   .cards{grid-template-columns:1fr;padding:10px;gap:10px}
   .card,.card.running{grid-column:auto}
   .card{padding:12px}
@@ -719,6 +712,9 @@ MOBILE_CSS = """
   #dateiListe{max-width:100%;overflow-x:hidden}
   /* Datei-Liste: Aktionen duerfen nicht aus der Karte laufen */
   #dateiListe td.fakt{white-space:normal}
+  /* Datei-Zeilen etwas breiter: weniger Innenabstand, Aktionen umbrechen */
+  #filessec table{table-layout:auto}
+  #dateiListe td{padding-left:2px !important;padding-right:2px !important}
   /* Statt seitlich zu scrollen: Name oben, Aktionen darunter */
   #dateiListe table{min-width:0;display:block}
   #dateiListe tbody{display:block}
