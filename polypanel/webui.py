@@ -390,14 +390,14 @@ a{color:var(--acc);text-decoration:none}
 .badge.warn{border-color:var(--warn);color:var(--warn)}
 main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start}
 
-/* Instanz-Seite: ALLE Tabs laufen ueber die volle Breite. Die 240-px-Spalten des
-   Dashboards plus eine 494-px-Begrenzung liessen rechts eine grosse leere Flaeche
-   stehen (Uebersicht, Einstellungen, Mods, Verwaltung waren alle betroffen).
-   Eine Spalte, jede Karte ueber die ganze Zeile; Dashboard bleibt unberuehrt. */
-body[data-game] main{grid-template-columns:minmax(0,1fr);align-items:start}
+/* Instanz-Seite: eine Spalte, jede Karte ueber die ganze Zeile - aber auf 1180 px
+   begrenzt. Ohne Begrenzung (240-px-Spalten des Dashboards bzw. 494 px) blieb rechts
+   die halbe Seite leer; ueber die volle Fensterbreite liefen auf 1920 px Label und
+   Eingabefeld meterweit auseinander. Dashboard bleibt unberuehrt. */
+body[data-game] main{grid-template-columns:minmax(0,1fr);align-items:start;max-width:1180px}
 body[data-game] main > section{grid-column:1/-1;min-width:0;max-width:none}
-/* Formularfelder duerfen mitwachsen, aber nicht auf Kosten der Beschriftung */
-body[data-game] .setrow{grid-template-columns:minmax(0,1fr) minmax(190px,320px)}
+/* Formularzeilen bleiben zusammen: Beschriftung links, Feld daneben statt am Rand */
+body[data-game] .setrow{max-width:820px;grid-template-columns:minmax(0,1fr) minmax(200px,280px)}
 
 /* Datei-Tabelle: Name bekommt den Platz, Groesse/Datum/Aktionen bleiben
    kompakt und rechtsbuendig - so entstehen keine Luecken und nichts wird abgeschnitten. */

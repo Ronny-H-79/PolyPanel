@@ -1,3 +1,11 @@
+## [0.78] - 2026-12-08
+
+### Geändert
+- Instanz-Seite: die Karten laufen ueber die volle Breite, aber hoechstens 1180 px — auf einem
+  1920-px-Fenster lagen Beschriftung und Eingabefeld vorher ueber die ganze Seite auseinander.
+- Einstellungen: eine Formularzeile ist auf 820 px begrenzt, das Feld steht direkt neben der
+  Beschriftung statt am rechten Kartenrand. Auf dem Handy bleibt es eine Spalte.
+
 ## [0.77] - 2026-12-08
 
 ### Behoben

@@ -1,3 +1,11 @@
+## [0.78] - 2026-12-08
+
+### Changed
+- Instance page: cards use the full width but are capped at 1180 px — on a 1920 px window labels
+  and input fields used to sit far apart across the whole page.
+- Settings: a form row is limited to 820 px, so the field sits next to its label instead of at the
+  right edge of the card. The mobile view stays single-column.
+
 ## [0.77] - 2026-12-08
 
 ### Fixed
