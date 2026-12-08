@@ -396,6 +396,13 @@ body[data-game] main{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 body[data-game] #filessec{grid-column:1/-1}
 body[data-game] main > section:not(#filessec){max-width:494px}
 
+/* Datei-Tabelle: Name bekommt den Platz, Groesse/Datum/Aktionen bleiben
+   kompakt und rechtsbuendig - so entstehen keine Luecken und nichts wird abgeschnitten. */
+body[data-game] #filessec table{table-layout:auto;width:100%}
+body[data-game] #filessec td.fsize{width:1%;white-space:nowrap;text-align:right;padding-left:12px !important}
+body[data-game] #filessec td.fdate{width:1%;white-space:nowrap;text-align:right;padding-left:12px !important}
+body[data-game] #filessec td.fakt{width:1%;white-space:nowrap;padding-left:12px !important}
+
 /* Nur der Dateien-Bereich darf ueber alle Spalten der Zeile laufen;
    alle anderen Tabs bleiben wie sie sind. */
 #filessec{grid-column:1/-1}
@@ -500,8 +507,6 @@ padding:6px 0;border-top:1px solid #12241f}
 .cardgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 #filessec .cardgrid{grid-template-columns:minmax(0,1fr)}
 .cardmain{display:flex;flex-direction:column;gap:10px;min-width:0}
-table{table-layout:auto}
-td.fakt{white-space:normal;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 @container (min-width:560px){.cardgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
 @media (min-width:900px){.card{grid-column:span 2}}
 .hdr-icons{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
