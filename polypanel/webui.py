@@ -671,9 +671,12 @@ MOBILE_CSS = """
   .hostbar span{white-space:nowrap}
   .hostbar button{min-height:34px;font-size:12px;padding:6px 9px}
   .hdr-icons{gap:6px}
-  main{padding:10px;gap:10px;grid-template-columns:1fr}
+  main{padding:6px;gap:8px;grid-template-columns:1fr}
   main > section{grid-column:auto}
-  section{padding:12px}
+  section{padding:10px}
+  /* Schmale Ansicht: eine Spalte, damit Karten (z. B. Dateien) die volle Breite bekommen */
+  .cardgrid{grid-template-columns:1fr !important}
+  .cardmain{min-width:0}
   .cards{grid-template-columns:1fr;padding:10px;gap:10px}
   .card,.card.running{grid-column:auto}
   .card{padding:12px}
