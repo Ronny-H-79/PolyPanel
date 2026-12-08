@@ -706,18 +706,18 @@ MOBILE_CSS = """
   h2{font-size:10px}
   /* Grid-Elemente duerfen schrumpfen, sonst schiebt die Tabelle die Seite breit */
   section,.card,main>section{min-width:0}
-  #dateiListe{max-width:100%;overflow-x:visible}
+  #dateiListe{max-width:100%;overflow-x:hidden}
   /* Statt seitlich zu scrollen: Name oben, Aktionen darunter */
   #dateiListe table{min-width:0;display:block}
   #dateiListe tbody{display:block}
   #dateiListe tr{display:grid;grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:"name size" "date akt";align-items:center;gap:2px 10px;
+    grid-template-areas:"name size" "date date" "akt akt";align-items:center;gap:2px 10px;
     padding:9px 4px;border-bottom:1px solid rgba(37,230,164,.12)}
   #dateiListe td{display:block;padding:0 !important;border:0}
   #dateiListe td.fname{grid-area:name;min-width:0;overflow-wrap:anywhere;font-size:14px}
   #dateiListe td.fsize{grid-area:size;text-align:right;opacity:.75}
   #dateiListe td.fdate{grid-area:date;font-size:11px;opacity:.55}
-  #dateiListe td.fakt{grid-area:akt;justify-self:end;display:flex;gap:6px}
+  #dateiListe td.fakt{grid-area:akt;justify-self:stretch;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding-top:6px !important}
   /* Aktions-Kaestchen fingerfreundlich */
   a.fa{min-width:36px;height:36px;font-size:16px}
   /* Log lesbar statt winzig */
