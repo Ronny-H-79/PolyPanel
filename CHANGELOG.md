@@ -1,3 +1,10 @@
+## [0.76] - 2026-12-08
+
+### Geändert
+- Startseite: das Spaltenraster steht auf 180 px statt 240 px, Instanzkarten und die Panels
+  darueber sind damit rund 374 px breit (vorher 494 px). Bei 1920 px passen fünf Karten
+  nebeneinander, Karten und obere Panels bleiben gleich breit.
+
 ## [0.75] - 2026-12-07
 
 - Aktionsknoepfe tragen jetzt Text: STOP, LOESCHEN, MENUE, UPDATE, API, START, RESTART (und

@@ -228,7 +228,9 @@ a{color:var(--acc);text-decoration:none}
 .badge.on{border-color:var(--acc);color:var(--acc)}
 .badge.off{border-color:var(--err);color:var(--err)}
 .badge.warn{border-color:var(--warn);color:var(--warn)}
-main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start}
+/* Spaltenraster der Startseite: 180 px je Spalte, Karten/Panels belegen zwei Spalten
+   (~374 px). Mit 240 px wurden die Instanzkarten 494 px breit und wirkten zu gross. */
+main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,180px);justify-content:start}
 main > section{grid-column:span 2}
 section{border:1px solid rgba(64,255,199,.14);border-radius:12px;padding:16px 18px;
 background:linear-gradient(180deg,rgba(14,27,35,.62),rgba(7,14,20,.74));
@@ -326,7 +328,7 @@ padding:6px 0;border-top:1px solid #12241f}
 .setrow input[type=text],.setrow input[type=number]{margin:0}
 .setrow .bool{display:flex;justify-content:flex-end}
 .setrow input[type=checkbox]{width:auto;transform:scale(1.25);margin:0}
-.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,240px);justify-content:start;padding:24px 24px 24px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,180px);justify-content:start;padding:24px 24px 24px}
 .cardgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .cardmain{display:flex;flex-direction:column;gap:10px;min-width:0}
 @container (min-width:560px){.cardgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}

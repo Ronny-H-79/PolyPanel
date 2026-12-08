@@ -1,3 +1,10 @@
+## [0.76] - 2026-12-08
+
+### Changed
+- Dashboard: the column grid is 180 px instead of 240 px, so instance cards and the panels above
+  them are about 374 px wide (previously 494 px). Five cards fit side by side at 1920 px, cards and
+  top panels keep the same width.
+
 ## [0.75] - 2026-12-07
 
 - Action buttons now carry text labels: STOP, DELETE, MENU, UPDATE, API, START, RESTART (and
