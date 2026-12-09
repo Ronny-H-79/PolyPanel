@@ -270,6 +270,8 @@ button.danger:hover{border-color:var(--err);color:var(--err)}
   border:1px solid rgba(37,230,164,.28);border-radius:8px;padding:12px;resize:none}
 .frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .frow a{text-decoration:none}
+/* Symbolgruppe der Datei-Aktionen: bleibt in einer Zeile, auch wenn die Zelle eng wird */
+.fakt-icons{display:inline-flex;gap:6px;flex-wrap:nowrap;align-items:center;vertical-align:middle}
 /* Aktions-Kaestchen in der Dateiliste: eigene Felder statt nackter Symbole */
 a.fa{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;
   border:1px solid rgba(37,230,164,.25);border-radius:6px;background:rgba(37,230,164,.05);
@@ -559,7 +561,7 @@ MOBILE_CSS = """
   #dateiListe td.fname{grid-area:name;min-width:0;overflow-wrap:anywhere;font-size:14px}
   #dateiListe td.fsize{grid-area:size;text-align:right;opacity:.75}
   #dateiListe td.fdate{grid-area:date;font-size:11px;opacity:.55}
-  #dateiListe td.fakt{grid-area:akt;justify-self:end;display:flex;gap:6px}
+  #dateiListe td.fakt{grid-area:akt;justify-self:end;text-align:right}
   /* Aktions-Kaestchen fingerfreundlich */
   a.fa{min-width:36px;height:36px;font-size:16px}
   /* Log lesbar statt winzig */
@@ -1681,7 +1683,7 @@ async function dateien(pfad){
       <td class="fname" style="padding:5px 8px">${name}</td>
       <td class="fsize" style="padding:5px 8px;text-align:right;white-space:nowrap;opacity:.8">${e.ordner?'':dGroesse(e.groesse)}</td>
       <td class="fdate" style="padding:5px 8px;white-space:nowrap;opacity:.6">${datum}</td>
-      <td class="fakt frow" style="padding:5px 8px;white-space:nowrap">${aktionen}</td></tr>`;
+      <td class="fakt" style="padding:5px 8px;white-space:nowrap;text-align:right"><span class="fakt-icons">${aktionen}</span></td></tr>`;
   }).join('');
   document.getElementById('dateiListe').innerHTML = (d.eintraege||[]).length
     ? `<table style="width:100%;border-collapse:collapse;font-size:13px">${zeilen}</table>`

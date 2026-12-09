@@ -1,3 +1,11 @@
+## [0.78] - 2026-12-09
+
+### Behoben
+- Dateiliste: die Aktions-Symbole (Herunterladen, Vollansicht, Umbenennen, Loeschen) standen
+  untereinander in einer schmalen Spalte statt nebeneinander. Die Zelle war gleichzeitig
+  Tabellenzelle und Flex-Container mit Umbruch; jetzt stecken die Symbole in einer eigenen
+  Symbolgruppe (`.fakt-icons`, `inline-flex`, kein Umbruch), die Zelle bleibt rechtsbuendig.
+
 ## [0.77] - 2026-12-08
 
 ### Behoben

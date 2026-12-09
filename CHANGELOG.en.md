@@ -1,3 +1,11 @@
+## [0.78] - 2026-12-09
+
+### Fixed
+- File list: the action icons (download, full view, rename, delete) were stacked in a narrow column
+  instead of sitting in one row. The cell was both a table cell and a wrapping flex container; the
+  icons now live in their own group (`.fakt-icons`, `inline-flex`, no wrapping) and the cell stays
+  right-aligned.
+
 ## [0.77] - 2026-12-08
 
 ### Fixed
