@@ -7,6 +7,7 @@ from .base import GameProfile
 from .empyrion import EmpyrionProfile
 from .ets2 import Ets2Profile
 from .palworld import PalworldProfile
+from .pz import ProjectZomboidProfile
 from .satisfactory import SatisfactoryProfile
 from .spaceengineers import SpaceEngineersProfile
 from .starrupture import StarRuptureProfile
@@ -15,7 +16,7 @@ from .sv7dtd import SevenDaysProfile
 PROFILES: dict[str, GameProfile] = {
     p.key: p for p in (ArkProfile(), ArkSeProfile(), SatisfactoryProfile(),
                        SpaceEngineersProfile(), SevenDaysProfile(),
-                       StarRuptureProfile(), EmpyrionProfile(), Ets2Profile(), PalworldProfile())
+                       StarRuptureProfile(), EmpyrionProfile(), Ets2Profile(), PalworldProfile(), ProjectZomboidProfile())
 }
 
 DEFAULT_GAME = "ark"

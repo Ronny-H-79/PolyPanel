@@ -1,3 +1,13 @@
+## [0.81] - 2026-12-10
+
+### Added
+- Game profile **Project Zomboid** (dedicated server, Steam app 380870). Starts via
+  `bash start-server.sh` with `-servername`, its own `-cachedir` (otherwise instances share
+  `~/.local/share/Zomboid`) plus port and UDP port, so settings and saves stay inside
+  `<instance>/zomboid/`. Control via Source RCON (port 27015): `save`, `quit` and `players`
+  verified. First start takes ~105 s until the map is loaded - until then the card shows
+  "starting", only afterwards RCON is reachable.
+
 ## [0.80] - 2026-12-10
 
 ### Added
