@@ -1,3 +1,15 @@
+## [0.93] - 2026-12-10
+
+### Geaendert
+- Beispielvorlage **Enshrouded** wieder entfernt, nachdem der Test eindeutig war: SteamCMD laedt
+  anonym nur 107 MB (Steamworks-Redistributables) - der eigentliche Serverinhalt steckt in einem
+  Depot, das einen Steam-Account mit dem Spiel verlangt. Damit ist das Spiel auf diesem Server
+  nicht installierbar, eine Katalogleiche im Auswahlfeld waere irrefuehrend.
+
+### Notiz
+- Die Vorlagen-Mechanik selbst bleibt (siehe `templates/README.md`); zum Testen war Enshrouded
+  gut, zum Ausliefern nicht.
+
 ## [0.92] - 2026-12-10
 
 ### Neu

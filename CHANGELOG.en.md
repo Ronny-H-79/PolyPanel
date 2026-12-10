@@ -1,3 +1,15 @@
+## [0.93] - 2026-12-10
+
+### Changed
+- Removed the **Enshrouded** example template after the test was conclusive: anonymous SteamCMD
+  downloads only 107 MB (Steamworks redistributables); the actual server content sits in a depot
+  that requires a Steam account owning the game. So it cannot be installed on this host, and a
+  dead catalogue entry in the game list would be misleading.
+
+### Note
+- The template mechanism itself stays (see `templates/README.md`); Enshrouded was a good test
+  case but not a deliverable.
+
 ## [0.92] - 2026-12-10
 
 ### Added
