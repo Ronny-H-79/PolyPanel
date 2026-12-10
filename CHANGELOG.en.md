@@ -1,3 +1,12 @@
+## [0.83] - 2026-12-10
+
+### Changed
+- The card grid now follows content and window width: cards are at least 360 px wide and grow
+  with the available space (`minmax(360px,1fr)`) instead of being pinned to two 180 px columns.
+  Name, game and player count stay on one line and no longer wrap on long server names.
+- Card font sizes scale with width (`clamp`): title 13-17 px, meta line 11-13 px, keeping the
+  ratio stable on narrow and wide windows.
+
 ## [0.82] - 2026-12-10
 
 ### Added

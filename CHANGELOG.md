@@ -1,3 +1,13 @@
+## [0.83] - 2026-12-10
+
+### Geaendert
+- Kartenraster der Startseite richtet sich nach Inhalt und Fensterbreite: Karten sind
+  mindestens 360 px breit und wachsen mit der verfuegbaren Breite (`minmax(360px,1fr)`),
+  statt auf zwei 180-px-Spalten festgenagelt zu sein. Damit stehen Name, Spiel und Belegung
+  in einer Zeile und brechen bei langen Servernamen nicht mehr um.
+- Schriftgroessen der Karten skalieren mit der Breite (`clamp`): Titel 13-17 px,
+  Metazeile 11-13 px, so bleibt das Verhaeltnis bei schmalen und breiten Fenstern gleich.
+
 ## [0.82] - 2026-12-10
 
 ### Neu

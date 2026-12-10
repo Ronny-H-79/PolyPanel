@@ -228,10 +228,11 @@ a{color:var(--acc);text-decoration:none}
 .badge.on{border-color:var(--acc);color:var(--acc)}
 .badge.off{border-color:var(--err);color:var(--err)}
 .badge.warn{border-color:var(--warn);color:var(--warn)}
-/* Spaltenraster der Startseite: 180 px je Spalte, Karten/Panels belegen zwei Spalten
-   (~374 px). Mit 240 px wurden die Instanzkarten 494 px breit und wirkten zu gross. */
-main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,180px);justify-content:start}
-main > section{grid-column:span 2}
+/* Raster richtet sich nach Inhalt und Fensterbreite: Karten sind mindestens 360 px breit
+   und wachsen mit, damit Name, Spiel und Belegung in einer Zeile stehen. Feste 180-px-
+   Spalten machten die Karten bei langen Namen wieder schmal. */
+main{padding:22px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+main > section{grid-column:1/-1}
 section{border:1px solid rgba(64,255,199,.14);border-radius:12px;padding:16px 18px;
 background:linear-gradient(180deg,rgba(14,27,35,.62),rgba(7,14,20,.74));
 backdrop-filter:blur(14px) saturate(115%);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
@@ -330,11 +331,11 @@ padding:6px 0;border-top:1px solid #12241f}
 .setrow input[type=text],.setrow input[type=number]{margin:0}
 .setrow .bool{display:flex;justify-content:flex-end}
 .setrow input[type=checkbox]{width:auto;transform:scale(1.25);margin:0}
-.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,180px);justify-content:start;padding:24px 24px 24px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));padding:24px 24px 24px}
 .cardgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .cardmain{display:flex;flex-direction:column;gap:10px;min-width:0}
 @container (min-width:560px){.cardgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
-@media (min-width:900px){.card{grid-column:span 2}}
+/* keine feste Spannenregel mehr: die Kartenbreite ergibt sich aus minmax(360px,1fr) */
 .hdr-icons{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .iconlink{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
 border:1px solid #1d3a32;border-radius:6px;background:#0b1116;transition:filter .15s,border-color .15s}
@@ -369,8 +370,8 @@ opacity:.62;filter:saturate(.9) contrast(1.05) brightness(.95);z-index:0}
 .card .bgimg::after{content:"";position:absolute;inset:0;
 background:linear-gradient(180deg,rgba(6,9,14,.30) 0%,rgba(6,9,14,.62) 45%,rgba(6,9,14,.88) 100%)}
 .card>*{position:relative;z-index:1}
-.card h3{margin:0;font-size:14px;letter-spacing:.06em}
-.card .meta{color:var(--dim);font-size:11.5px}
+.card h3{margin:0;font-size:clamp(13px,.85vw,17px);letter-spacing:.06em}
+.card .meta{color:var(--dim);font-size:clamp(11px,.72vw,13px)}
 #mods{max-height:430px;overflow-y:auto;padding-right:4px}
 #modhits{max-height:420px;overflow-y:auto;padding-right:6px;margin:6px 0;
 border-top:1px solid #16302a;border-bottom:1px solid #16302a}
