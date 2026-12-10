@@ -1,3 +1,13 @@
+## [0.80] - 2026-12-10
+
+### Added
+- Game profile **Palworld** (dedicated server, Steam app 2394010), native Linux binary
+  `Pal/Binaries/Linux/PalServer-Linux-Shipping`. Launch line with port, player count and the
+  performance switches (`-useperfthreads -NoAsyncLoadingThread -UseMultithreadForDS`).
+  Settings are written to `Pal/Saved/Config/LinuxServer/PalWorldSettings.ini`, generated from the
+  shipped template so all other game defaults stay untouched. Control via Source RCON on port
+  25575 (verified: `Info` answers, `ShowPlayers` available).
+
 ## [0.79] - 2026-12-10
 
 ### Added
