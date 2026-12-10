@@ -1,3 +1,9 @@
+## [0.86] - 2026-12-10
+
+### Changed
+- Instance cards are all the same width again: running servers no longer span a second grid
+  column. On 1920 px six cards fit side by side (~300 px each), the notice stays top right.
+
 ## [0.85] - 2026-12-10
 
 ### Changed

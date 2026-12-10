@@ -1,3 +1,10 @@
+## [0.86] - 2026-12-10
+
+### Geaendert
+- Instanzkarten sind wieder alle gleich breit: laufende Server belegen keine zweite Rasterspalte
+  mehr. Bei 1920 px stehen damit sechs Karten nebeneinander (je ~300 px), Hinweis bleibt rechts
+  oben.
+
 ## [0.85] - 2026-12-10
 
 ### Geaendert

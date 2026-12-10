@@ -333,7 +333,8 @@ padding:6px 0;border-top:1px solid #12241f}
 .cardgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .cardmain{display:flex;flex-direction:column;gap:10px;min-width:0}
 @container (min-width:560px){.cardgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
-@media (min-width:900px){.card.running{grid-column:span 2}}
+/* Sechs Instanzen sollen nebeneinander passen: keine Spanne fuer laufende Server mehr,
+   alle Karten gleich breit (min. 300 px, bei 1920 px sechs Spalten). */
 .hdr-icons{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .iconlink{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
 border:1px solid #1d3a32;border-radius:6px;background:#0b1116;transition:filter .15s,border-color .15s}
