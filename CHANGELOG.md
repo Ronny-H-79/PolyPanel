@@ -1,3 +1,10 @@
+## [0.91] - 2026-12-10
+
+### Behoben
+- RCON-Antworten werden jetzt auch angenommen, wenn der Server eine andere Paket-ID
+  zurueckschickt (Conan nutzt 0/1 statt der Anfrage-ID). Vorher kamen Befehle leer zurueck,
+  obwohl die Anmeldung geklappt hatte. Das Echo des eigenen Befehls wird dabei ignoriert.
+
 ## [0.90] - 2026-12-10
 
 ### Neu

@@ -95,8 +95,11 @@ class RconClient:
                     rid, ptype, body = self._recv()
                 except TimeoutError:
                     break
-                if ptype == SERVERDATA_RESPONSE_VALUE and rid == req_id:
-                    parts.append(body)
+                # Conan antwortet mit fremder ID (0/1) - deshalb nicht auf rid pruefen.
+                # Echo der eigenen Anfrage ignorieren, sonst steht der Befehl im Ergebnis.
+                if ptype == SERVERDATA_RESPONSE_VALUE:
+                    if body and body.strip() != cmd.strip():
+                        parts.append(body)
                     # ASA schickt kein Endpaket; kurze Pause reicht
                     self._sock.settimeout(0.6)
                     continue

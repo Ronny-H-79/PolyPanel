@@ -1,3 +1,10 @@
+## [0.91] - 2026-12-10
+
+### Fixed
+- RCON responses are now accepted even if the server returns a different packet ID (Conan uses
+  0/1 instead of the request ID). Before, commands came back empty although the login had
+  succeeded. The echo of the command itself is filtered out.
+
 ## [0.90] - 2026-12-10
 
 ### Added
