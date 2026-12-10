@@ -13,6 +13,9 @@ classifiers = [
   "Topic :: System :: Systems Administration",
 ]
 
+[tool.setuptools.package-data]
+polypanel = ["templates/*.json", "templates/*.md"]
+
 [tool.setuptools.dynamic]
 version = { attr = "polypanel.__version__" }
 

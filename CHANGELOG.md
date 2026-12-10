@@ -1,3 +1,17 @@
+## [0.92] - 2026-12-10
+
+### Neu
+- **Spielvorlagen aus JSON**: Ein Spiel laesst sich jetzt ohne Python-Code hinzufuegen. Die
+  Vorlage beschreibt App-ID, Startprogramm (nativ oder Wine), Argumente mit Platzhaltern,
+  Ports, Ready-Erkennung (Port/Log/RCON) und Config-Dateien (`ini`, `json`, `text`). Ordner:
+  `polypanel/templates/` (mitgeliefert) und `~/.config/polypanel/templates/` (eigene, gewinnt).
+- Eintrag **Enshrouded** als erstes Beispiel - bewusst mit `"verified": false`, im Panel also
+  als **"Enshrouded (ungeprueft)"** sichtbar. Damit ist klar, was getestet ist und was Katalog.
+- `templates/README.md` dokumentiert alle Felder und Platzhalter.
+
+### Geaendert
+- JSON-Configs werden typgerecht geschrieben (Zahlen als Zahl, `true`/`false` als Boolean).
+
 ## [0.91] - 2026-12-10
 
 ### Behoben

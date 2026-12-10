@@ -1,3 +1,17 @@
+## [0.92] - 2026-12-10
+
+### Added
+- **Game templates from JSON**: a game can now be added without Python code. The template
+  describes app ID, executable (native or Wine), arguments with placeholders, ports, readiness
+  (port/log/RCON) and config files (`ini`, `json`, `text`). Locations: `polypanel/templates/`
+  (shipped) and `~/.config/polypanel/templates/` (your own, wins).
+- Entry **Enshrouded** as first example - deliberately `"verified": false`, so the panel shows
+  **"Enshrouded (ungeprueft)"**. That keeps tested profiles and catalogue entries apart.
+- `templates/README.md` documents every field and placeholder.
+
+### Changed
+- JSON configs are written with proper types (numbers as numbers, `true`/`false` as booleans).
+
 ## [0.91] - 2026-12-10
 
 ### Fixed

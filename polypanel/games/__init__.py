@@ -16,6 +16,7 @@ from .satisfactory import SatisfactoryProfile
 from .spaceengineers import SpaceEngineersProfile
 from .starrupture import StarRuptureProfile
 from .sv7dtd import SevenDaysProfile
+from .template import lade_vorlagen
 from .unturned import UnturnedProfile
 from .valheim import ValheimProfile
 
@@ -24,6 +25,9 @@ PROFILES: dict[str, GameProfile] = {
                        SpaceEngineersProfile(), SevenDaysProfile(),
                        StarRuptureProfile(), EmpyrionProfile(), Ets2Profile(), PalworldProfile(), ProjectZomboidProfile(), ValheimProfile(), CoreKeeperProfile(), UnturnedProfile(), AvorionProfile(), RustProfile(), ConanProfile())
 }
+
+# Spielvorlagen aus JSON (siehe games/template.py) - ohne Python-Code erweiterbar
+PROFILES.update(lade_vorlagen())
 
 DEFAULT_GAME = "ark"
 
