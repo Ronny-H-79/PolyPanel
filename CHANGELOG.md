@@ -1,3 +1,10 @@
+## [0.87] - 2026-12-10
+
+### Geaendert
+- Kartenraster enger: Mindestbreite 280 px, Abstand und Innenabstand der Kartenliste auf 12 px
+  reduziert. Bei 1920 px passen damit sechs Instanzen nebeneinander (je ~300 px), ab 1366 px
+  vier, auf dem Handy eine.
+
 ## [0.86] - 2026-12-10
 
 ### Geaendert

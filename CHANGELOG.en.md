@@ -1,3 +1,10 @@
+## [0.87] - 2026-12-10
+
+### Changed
+- Tighter card grid: 280 px minimum width, gap and inner padding of the card list reduced to
+  12 px. Six instances fit side by side on 1920 px (~300 px each), four from 1366 px, one on
+  phones.
+
 ## [0.86] - 2026-12-10
 
 ### Changed
