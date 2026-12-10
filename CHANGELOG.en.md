@@ -1,3 +1,16 @@
+## [0.90] - 2026-12-10
+
+### Added
+- Game profile **Conan Exiles** (Steam app 443030): `ConanSandboxServer.sh -log -Port
+  -QueryPort`, default port 7781 because 7777 is taken. The profile writes RCON into `Game.ini`
+  (`[RconPlugin] RconEnabled/RconPort/RconPassword`) and name/passwords/player count into
+  `ServerSettings.ini`.
+
+### Fixed
+- RCON login now also recognises Conan's variant: the server replies `"Authenticated."` (type 2)
+  instead of an empty confirmation, and `-1 "Authentication failed."` for a wrong password. The
+  client checks ID **and** text, so Rust, Project Zomboid and Conan all work with the same code.
+
 ## [0.89] - 2026-12-10
 
 ### Added

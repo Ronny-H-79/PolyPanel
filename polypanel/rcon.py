@@ -64,13 +64,17 @@ class RconClient:
         deadline = time.time() + self.timeout
         while time.time() < deadline:
             try:
-                req_id, pkt_type, _body = self._recv()
+                req_id, pkt_type, body = self._recv()
             except TimeoutError:
                 continue
-            # Manche Server (Rust, Project Zomboid) antworten auf AUTH mit Typ 0 statt 2.
-            # Entscheidend ist die ID: -1 = Passwort falsch, eigene ID = angenommen.
-            if req_id == -1:
+            # Server antworten unterschiedlich auf AUTH:
+            #   Rust/Zomboid: Typ 0 mit eigener ID, Conan: Typ 2 mit "Authenticated."
+            # Entscheidend sind ID und Text, nicht der Pakettyp.
+            text = (body or "").strip().lower()
+            if req_id == -1 or text.startswith("authentication failed"):
                 raise RconError("RCON-Passwort falsch")
+            if text.startswith("authenticated"):
+                return
             if req_id == auth_id and pkt_type in (SERVERDATA_AUTH_RESPONSE, SERVERDATA_RESPONSE_VALUE):
                 return
         raise RconError("keine Auth-Antwort (Server beschaeftigt?)")
