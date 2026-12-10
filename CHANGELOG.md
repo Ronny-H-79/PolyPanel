@@ -1,3 +1,17 @@
+## [0.89] - 2026-12-10
+
+### Neu
+- Spielprofil **Rust** (Steam-App 258550): `RustDedicated` mit `+server.hostname`,
+  `+server.port`, `+server.queryport`, `+rcon.port`, `+rcon.password`, `+server.identity`,
+  `+server.maxplayers` und `+server.worldsize`; RCON im klassischen TCP-Modus (`+rcon.web 0`).
+  Welt und Config in `server/<Identitaet>/`. Im Test: Login, `playerlist` antwortet mit `[]`.
+
+### Behoben
+- RCON-Client akzeptiert die Anmeldung jetzt auch, wenn der Server mit Pakettyp 0 statt 2
+  antwortet (so macht es Rust, Project Zomboid ebenso). Ausschlaggebend ist die Paket-ID:
+  `-1` = Passwort falsch, eigene ID = angenommen. Vorher meldete das Panel bei Rust
+  "keine Auth-Antwort".
+
 ## [0.88] - 2026-12-10
 
 ### Neu

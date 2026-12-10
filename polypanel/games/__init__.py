@@ -10,6 +10,7 @@ from .empyrion import EmpyrionProfile
 from .ets2 import Ets2Profile
 from .palworld import PalworldProfile
 from .pz import ProjectZomboidProfile
+from .rust import RustProfile
 from .satisfactory import SatisfactoryProfile
 from .spaceengineers import SpaceEngineersProfile
 from .starrupture import StarRuptureProfile
@@ -20,7 +21,7 @@ from .valheim import ValheimProfile
 PROFILES: dict[str, GameProfile] = {
     p.key: p for p in (ArkProfile(), ArkSeProfile(), SatisfactoryProfile(),
                        SpaceEngineersProfile(), SevenDaysProfile(),
-                       StarRuptureProfile(), EmpyrionProfile(), Ets2Profile(), PalworldProfile(), ProjectZomboidProfile(), ValheimProfile(), CoreKeeperProfile(), UnturnedProfile(), AvorionProfile())
+                       StarRuptureProfile(), EmpyrionProfile(), Ets2Profile(), PalworldProfile(), ProjectZomboidProfile(), ValheimProfile(), CoreKeeperProfile(), UnturnedProfile(), AvorionProfile(), RustProfile())
 }
 
 DEFAULT_GAME = "ark"

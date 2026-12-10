@@ -1,3 +1,16 @@
+## [0.89] - 2026-12-10
+
+### Added
+- Game profile **Rust** (Steam app 258550): `RustDedicated` with `+server.hostname`,
+  `+server.port`, `+server.queryport`, `+rcon.port`, `+rcon.password`, `+server.identity`,
+  `+server.maxplayers` and `+server.worldsize`; RCON in classic TCP mode (`+rcon.web 0`).
+  World and config live in `server/<identity>/`. Verified: login works, `playerlist` answers `[]`.
+
+### Fixed
+- The RCON client now accepts the login even when the server replies with packet type 0 instead
+  of 2 (Rust does this, Project Zomboid as well). The packet ID decides: `-1` = wrong password,
+  own ID = accepted. Before, the panel reported "keine Auth-Antwort" for Rust.
+
 ## [0.88] - 2026-12-10
 
 ### Added

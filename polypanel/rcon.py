@@ -67,11 +67,12 @@ class RconClient:
                 req_id, pkt_type, _body = self._recv()
             except TimeoutError:
                 continue
-            if pkt_type == SERVERDATA_AUTH_RESPONSE:
-                if req_id == -1:
-                    raise RconError("RCON-Passwort falsch")
-                if req_id == auth_id:
-                    return
+            # Manche Server (Rust, Project Zomboid) antworten auf AUTH mit Typ 0 statt 2.
+            # Entscheidend ist die ID: -1 = Passwort falsch, eigene ID = angenommen.
+            if req_id == -1:
+                raise RconError("RCON-Passwort falsch")
+            if req_id == auth_id and pkt_type in (SERVERDATA_AUTH_RESPONSE, SERVERDATA_RESPONSE_VALUE):
+                return
         raise RconError("keine Auth-Antwort (Server beschaeftigt?)")
 
     def command(self, cmd: str, timeout: float | None = None) -> str:
