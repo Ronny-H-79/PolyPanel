@@ -1,3 +1,14 @@
+## [0.88] - 2026-12-10
+
+### Neu
+- Spielprofil **Unturned** (Headless, Steam-App 1110390): Start mit `-Name`, `-Port`, `-Players`
+  und `+InternetServer/<ServerId>` (ohne diesen Schalter startet der Server gar nicht). Daten in
+  `Servers/<ServerId>/`, Query-Port = Port, Spielport = Port+1. Kein RCON.
+- Spielprofil **Avorion** (Steam-App 565060): `bin/AvorionServer` mit `--galaxy-name`,
+  `--server-name`, `--port`, `--query-port`, `--datapath` und `--max-players`, dazu
+  `LD_LIBRARY_PATH=./linux64`. Galaxie/Spielstand in `galaxies/<Galaxie>/`. Kein RCON,
+  Adminrechte ueber Steam-ID.
+
 ## [0.87] - 2026-12-10
 
 ### Geaendert

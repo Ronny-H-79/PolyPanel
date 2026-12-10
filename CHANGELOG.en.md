@@ -1,3 +1,14 @@
+## [0.88] - 2026-12-10
+
+### Added
+- Game profile **Unturned** (headless, Steam app 1110390): starts with `-Name`, `-Port`,
+  `-Players` and `+InternetServer/<serverId>` (without that switch the server does not start at
+  all). Data in `Servers/<serverId>/`, query port = port, game port = port+1. No RCON.
+- Game profile **Avorion** (Steam app 565060): `bin/AvorionServer` with `--galaxy-name`,
+  `--server-name`, `--port`, `--query-port`, `--datapath` and `--max-players`, plus
+  `LD_LIBRARY_PATH=./linux64`. Galaxy/save in `galaxies/<galaxy>/`. No RCON, admin rights via
+  Steam ID.
+
 ## [0.87] - 2026-12-10
 
 ### Changed
