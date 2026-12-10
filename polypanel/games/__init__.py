@@ -4,6 +4,7 @@ from __future__ import annotations
 from .ark import ArkProfile
 from .arkse import ArkSeProfile
 from .base import GameProfile
+from .corekeeper import CoreKeeperProfile
 from .empyrion import EmpyrionProfile
 from .ets2 import Ets2Profile
 from .palworld import PalworldProfile
@@ -12,11 +13,12 @@ from .satisfactory import SatisfactoryProfile
 from .spaceengineers import SpaceEngineersProfile
 from .starrupture import StarRuptureProfile
 from .sv7dtd import SevenDaysProfile
+from .valheim import ValheimProfile
 
 PROFILES: dict[str, GameProfile] = {
     p.key: p for p in (ArkProfile(), ArkSeProfile(), SatisfactoryProfile(),
                        SpaceEngineersProfile(), SevenDaysProfile(),
-                       StarRuptureProfile(), EmpyrionProfile(), Ets2Profile(), PalworldProfile(), ProjectZomboidProfile())
+                       StarRuptureProfile(), EmpyrionProfile(), Ets2Profile(), PalworldProfile(), ProjectZomboidProfile(), ValheimProfile(), CoreKeeperProfile())
 }
 
 DEFAULT_GAME = "ark"

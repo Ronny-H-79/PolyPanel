@@ -1,3 +1,21 @@
+## [0.82] - 2026-12-10
+
+### Neu
+- Spielprofil **Valheim** (Dedicated Server, Steam-App 896660): natives Unity-Binary mit
+  `-nographics -batchmode`, Name, Port, Welt und Passwort (mind. 5 Zeichen). Kein RCON -
+  bereit gilt der Server, wenn das Log "Game server connected" meldet oder der Nachbarport
+  2457 belegt ist. Im Test nach ~60 s soweit.
+- Spielprofil **Core Keeper** (Steam-App 1963720): Unity-Server, startet ueber `xvfb-run`
+  (wie das mitgelieferte `_launch.sh`), Argumente aus der beiliegenden `ARGUMENTS.txt`
+  (`-worldname`, `-world`, `-datapath`, `-port`, `-maxplayers`). Mit `-port` gibt es direkte
+  Verbindungen statt nur Steam-Relay; die Game-ID steht in `GameID.txt`.
+
+### Behoben
+- Beide Server brauchten `~/.steam/sdk64/steamclient.so`, sonst scheiterte die
+  Steam-Initialisierung stillschweigend (Valheim beendete sich, Core Keeper meldete
+  "InitGameServer returned false"). Das Profil kopiert die Datei nach der Installation
+  dorthin - im Test danach "Game server connected" bzw. "Listening on ip:0.0.0.0:<Port>".
+
 ## [0.81] - 2026-12-10
 
 ### Neu
