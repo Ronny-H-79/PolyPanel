@@ -1,3 +1,11 @@
+## [0.84] - 2026-12-10
+
+### Changed
+- Card grid uses `auto-fit` instead of `auto-fill`: empty tracks collapse, so with few instances
+  the cards get wider and fill the row (three instances on 1920 px: about 600 px instead of
+  363 px), while many instances keep the 360 px minimum. Capped at 760 px so a single instance
+  does not span the whole page.
+
 ## [0.83] - 2026-12-10
 
 ### Changed

@@ -1,3 +1,11 @@
+## [0.84] - 2026-12-10
+
+### Geaendert
+- Kartenraster nutzt jetzt `auto-fit` statt `auto-fill`: leere Spuren fallen zusammen, dadurch
+  werden die Karten bei wenigen Instanzen breiter und nutzen die Zeile aus (bei drei Instanzen
+  auf 1920 px rund 600 px statt 363 px), bei vielen Instanzen bleiben sie bei 360 px.
+  Obergrenze 760 px, damit eine einzelne Instanz nicht die ganze Seite fuellt.
+
 ## [0.83] - 2026-12-10
 
 ### Geaendert

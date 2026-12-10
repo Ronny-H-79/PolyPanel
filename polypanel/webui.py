@@ -331,7 +331,11 @@ padding:6px 0;border-top:1px solid #12241f}
 .setrow input[type=text],.setrow input[type=number]{margin:0}
 .setrow .bool{display:flex;justify-content:flex-end}
 .setrow input[type=checkbox]{width:auto;transform:scale(1.25);margin:0}
-.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));padding:24px 24px 24px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));padding:24px 24px 24px}
+/* auto-fit laesst leere Spuren zusammenfallen: bei wenigen Instanzen werden die Karten breiter
+   und nutzen die Zeile aus, bei vielen bleiben sie bei 360 px. Obergrenze, damit eine einzelne
+   Instanz nicht ueber die ganze Seite laeuft. */
+.cards > .card{max-width:760px}
 .cardgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .cardmain{display:flex;flex-direction:column;gap:10px;min-width:0}
 @container (min-width:560px){.cardgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
