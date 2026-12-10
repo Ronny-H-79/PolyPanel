@@ -1,3 +1,12 @@
+## [0.85] - 2026-12-10
+
+### Geaendert
+- Ansicht der Startseite auf den Stand vor drei Wochen zurueckgesetzt: Panels liegen wieder als
+  Rasterzellen nebeneinander (`auto-fit`, min. 340 px), dadurch steht der Hinweis wie frueher
+  rechts oben statt in voller Breite darunter. Karten wieder `auto-fill` mit 300 px Mindestbreite,
+  laufende Server belegen ab 900 px zwei Spalten, gestoppte eine. Schriftgroessen wieder fest
+  (Titel 14 px, Metazeile 11,5 px) statt `clamp`.
+
 ## [0.84] - 2026-12-10
 
 ### Geaendert

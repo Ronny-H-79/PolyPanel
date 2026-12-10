@@ -1,3 +1,12 @@
+## [0.85] - 2026-12-10
+
+### Changed
+- Dashboard view restored to the state from three weeks ago: panels sit side by side as grid cells
+  again (`auto-fit`, min. 340 px), so the notice is back in the top-right corner instead of
+  spanning the full width below. Cards use `auto-fill` with a 300 px minimum again, running
+  servers span two columns from 900 px, stopped ones a single column. Font sizes are fixed again
+  (title 14 px, meta 11.5 px) instead of `clamp`.
+
 ## [0.84] - 2026-12-10
 
 ### Changed
