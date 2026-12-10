@@ -78,6 +78,7 @@ _POST_ROUTES: dict[str, str] = {
     "/api/tasks": "_post_schedule",
     "/api/unban": "_post_bans",
     "/api/update": "_post_server",
+    "/api/steam-login": "_post_steam_login",
     "/api/webhook": "_post_notify",
     "/api/whitelist/add": "_post_whitelist",
     "/api/whitelist/enable": "_post_whitelist",
@@ -1486,6 +1487,28 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
     </div>
   </section>
 
+  <section class="tab tab-server"><h2 data-t="steam.title">Steam-Anmeldung</h2>
+    <div class="meta" data-t="steam.hint">Einige Dedicated Server liegen in Depots, die anonym nicht abrufbar sind.
+      Nach der Anmeldung installiert PolyPanel mit deinem Account; das Passwort wird nicht gespeichert,
+      nur der Sitzungs-Token von SteamCMD.</div>
+    <div class="setrow" style="margin-top:8px">
+      <label><b data-t="steam.user">Steam-Benutzername</b><small data-t="steam.user_hint">Account, dem die Spiele gehoeren</small></label>
+      <input id="steamUser" type="text" autocomplete="off">
+    </div>
+    <div class="setrow">
+      <label><b data-t="steam.pw">Passwort</b><small data-t="steam.pw_hint">wird nur fuer die Anmeldung verwendet</small></label>
+      <input id="steamPw" type="password" autocomplete="off">
+    </div>
+    <div class="setrow">
+      <label><b data-t="steam.guard">Steam-Guard-Code</b><small data-t="steam.guard_hint">nur wenn Steam danach fragt</small></label>
+      <input id="steamGuard" type="text" autocomplete="off" inputmode="numeric">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" onclick="steamLogin()" data-t="steam.login">Anmelden</button>
+      <span class="meta" id="steammsg"></span>
+    </div>
+  </section>
+
   <section class="tab tab-server wide"><h2 data-t="sched.title">Zeitplan</h2>
     <div id="tasklist"></div>
     <div class="row" style="margin:6px 0 12px">
@@ -2800,6 +2823,18 @@ async function saveHook(){
        document.getElementById('hookmsg').textContent=L['notify.saved']; }
   catch(e){ document.getElementById('hookmsg').textContent=L['notify.failed']; }
 }
+async function steamLogin(){
+  const msg=document.getElementById('steammsg');
+  const body=JSON.stringify({user:document.getElementById('steamUser').value.trim(),
+    password:document.getElementById('steamPw').value,
+    guard:document.getElementById('steamGuard').value.trim()});
+  msg.textContent='…';
+  try{
+    const r=JSON.parse(await api('/api/steam-login',{method:'POST',body:body}));
+    msg.textContent = r.ok ? (L['steam.ok']+' '+r.konto) : (L['steam.fail']+': '+(r.grund||'?'));
+    if(r.ok) document.getElementById('steamPw').value='';
+  }catch(e){ msg.textContent=L['steam.fail']; }
+}
 async function testHook(){
   const url=document.getElementById('hookurl').value.trim();
   const msg=document.getElementById('hookmsg');
@@ -3793,6 +3828,9 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/lang":
             self._json({"lang": i18n.lang(), "catalog": i18n.catalog()})
 
+        elif path == "/api/steam":
+            from .steam import angemeldet, benutzer
+            self._json({"user": benutzer(), "konto": angemeldet()})
         elif path == "/api/webhook":
             self._json({"url": inst.webhook_url if inst else "", "log": notify_mod.log_path(inst) if inst else ""})
         elif path == "/api/commands":
@@ -4670,6 +4708,25 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as exc:  # noqa: BLE001
                 self._send(200, ("$ %s\nRCON-Fehler: %s" % (cmd, exc)).encode())
             return
+
+    def _post_steam_login(self, path: str, q: dict) -> None:
+        """Einmalige SteamCMD-Anmeldung (Passwort wird nicht gespeichert)."""
+        from . import steam as steam_mod
+        laenge = int(self.headers.get("Content-Length") or 0)
+        roh = self.rfile.read(laenge).decode("utf-8", "replace") if laenge else "{}"
+        try:
+            daten = json.loads(roh)
+        except ValueError:
+            daten = {}
+        ergebnis = steam_mod.steam_login(
+            str(daten.get("user", "")).strip(),
+            str(daten.get("password", "")),
+            str(daten.get("guard", "")).strip(),
+        )
+        # Ausgabe des Logins kann Passwoerter enthalten - nur Grund und Konto zurueckgeben
+        self._json({"ok": bool(ergebnis.get("ok")),
+                    "grund": ergebnis.get("grund", ""),
+                    "konto": ergebnis.get("konto", "")})
 
     def _post_settings(self, path: str, q: dict) -> None:
         """Instanz-Einstellungen: Ports, Passwörter, Automatik."""

@@ -152,9 +152,12 @@ def install_server(inst: Instance, log=None) -> dict:
 
         emit("Installation gestartet %s" % time.strftime("%F %T"))
         cmd = ensure_steamcmd(log=emit)
+        # Mit angemeldetem Steam-Account dessen Token nutzen (noetig fuer Depots, die
+        # anonym nicht abrufbar sind - z. B. Enshrouded); sonst anonym bleiben.
+        from .steam import login_argumente
         argv = ([cmd] + _plattform_flagge(inst.profile.server_app_id) +
-                ["+force_install_dir", inst.directory, "+login", "anonymous",
-                 "+app_update", inst.profile.server_app_id, "validate", "+quit"])
+                ["+force_install_dir", inst.directory] + login_argumente() +
+                ["+app_update", inst.profile.server_app_id, "validate", "+quit"])
         _steamcmd_bereit(cmd, log=emit)
         emit("steamcmd %s" % " ".join(argv[1:]))
         proc = subprocess.Popen(argv, cwd=os.path.dirname(cmd), start_new_session=True,

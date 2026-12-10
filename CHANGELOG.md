@@ -1,3 +1,18 @@
+## [0.94] - 2026-12-10
+
+### Neu
+- **Steam-Anmeldung** im Panel (Einstellungen → "Steam-Anmeldung"): Benutzername, Passwort und
+  optional Steam-Guard-Code eingeben, "Anmelden". SteamCMD bekommt die Eingaben ueber ein PTY
+  und legt danach einen Sitzungs-Token in `~/Steam/config/config.vdf` ab.
+- Solange ein Token gueltig ist, installiert PolyPanel mit `+login <Benutzer>` statt
+  `+login anonymous` - damit sind Dedicated Server erreichbar, deren Depots anonym gesperrt
+  sind (Enshrouded & Co.).
+- Neue Endpunkte `/api/steam` (Status) und `/api/steam-login` (Anmeldung).
+
+### Sicherheit
+- Das Passwort wird **nicht** gespeichert; in `settings.json` steht nur der Benutzername (600).
+  Die Login-Ausgabe wird nicht an die Oberflaeche zurueckgegeben, nur Erfolg/Grund und Konto.
+
 ## [0.93] - 2026-12-10
 
 ### Geaendert
