@@ -1,3 +1,13 @@
+## [0.79] - 2026-12-10
+
+### Neu
+- Spielprofil **Euro Truck Simulator 2** (Dedicated Server, Steam-App 1948160). Der Panel-Kern
+  installiert den Server per SteamCMD; Start ueber `bin/linux_x64/eurotrucks2_server -server` mit
+  `LD_LIBRARY_PATH=./linux64`. Kein RCON - Status kommt aus dem UDP-Port (27015), Befehle gibt es
+  nicht. Karte, DLCs und Mods kommen aus dem Spiel: im ETS2-Client `export_server_packages`
+  ausfuehren und `server_packages.sii`/`.dat` in den Instanzordner legen; fehlen sie, meldet das
+  Panel das im Startlog statt mit dem kryptischen Abbruch des Servers.
+
 ## [0.78] - 2026-12-09
 
 ### Behoben

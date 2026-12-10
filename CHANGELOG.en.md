@@ -1,3 +1,13 @@
+## [0.79] - 2026-12-10
+
+### Added
+- Game profile **Euro Truck Simulator 2** (dedicated server, Steam app 1948160). The panel installs
+  the server via SteamCMD; start command is `bin/linux_x64/eurotrucks2_server -server` with
+  `LD_LIBRARY_PATH=./linux64`. No RCON - status comes from the UDP port (27015), no commands.
+  Map, DLCs and mods come from the game: run `export_server_packages` in the ETS2 client and put
+  `server_packages.sii`/`.dat` into the instance folder; if they are missing the panel says so in
+  the start log instead of the server's cryptic abort.
+
 ## [0.78] - 2026-12-09
 
 ### Fixed
