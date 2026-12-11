@@ -1,3 +1,16 @@
+## [0.99] - 2026-12-10
+
+### Changed
+- The note panel is now correct for **every** game: size, ports and RAM come from a table
+  (`hints.py`) instead of seven hard-coded games. Before, the ARK values stayed when switching
+  the selection for newer games.
+- Sizes are **measured** where possible (ETS2 1.3 GB, Palworld 4.6 GB, Zomboid 6.8 GB,
+  Valheim 2 GB, Core Keeper 570 MB, Unturned 1.9 GB, Avorion 185 MB, Rust 5.3 GB, Conan 4.3 GB,
+  V Rising 2.0 GB, Garry's Mod 6.5 GB, Sons of the Forest 3.3 GB, Soulmask 5.4 GB,
+  Nightingale 11 GB, ASKA 1.2 GB). The seven games that need a Steam login say so.
+- Ports are derived from the game profile (control channel only if the game really has one).
+- The "new instance" selection now refreshes the note when switched.
+
 ## [0.98] - 2026-12-10
 
 ### Added

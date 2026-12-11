@@ -694,15 +694,7 @@ DASH = """<!doctype html><html lang="__LANG__"><head><meta charset="utf-8">
 </div>
 """ + REPORT_MODAL + """
 <script>
-const GAMESHINT = {
-  ark:            {install: "~50 GB über SteamCMD (Windows-Binary, Wine)", ports: "Spiel 7777 · Query 27016 · RCON 27025", ram: "8–16 GB (ohne Mods)"},
-  arkse:          {install: "~20 GB über SteamCMD (nativ, Linux)",         ports: "Spiel 7777 · Query 7778 · RCON 27020", ram: "6–10 GB (ohne Mods)"},
-  satisfactory:   {install: "~12 GB über SteamCMD (nativ)",                 ports: "Spiel 7777 · Query 15777 · Beacon 15000", ram: "6–12 GB (ohne Mods)"},
-  "7d2d":         {install: "~18 GB über SteamCMD (nativ)",                 ports: "Spiel 26900 · Telnet 8081",        ram: "4–8 GB (ohne Mods)"},
-  spaceengineers: {install: "~8 GB über SteamCMD (Windows-Binary, Wine)",   ports: "Spiel 27016 · Steam 27015",        ram: "4–8 GB (ohne Mods)"},
-  starrupture:    {install: "~20 GB über SteamCMD (Windows-Binary, Wine)",   ports: "Spiel 7777 (UDP)",                 ram: "8–16 GB (ohne Mods)"},
-  empyrion:       {install: "~8 GB über SteamCMD (Windows-Binary, Wine)",    ports: "Spiel 30000 (UDP)",                ram: "8–16 GB (je Playfield mehr)"}
-};
+const GAMESHINT = __GAMEHINTS__;
 const GAMEMAPS = __GAMEMAPS__;
 function fillMap(){
   const g=(document.getElementById('ngame')||{}).value||'ark';
@@ -729,7 +721,7 @@ document.addEventListener('DOMContentLoaded', function(){ updateHint(); fillMap(
 <main>
   <section><h2 data-t="dash.new_instance">Neue Instanz</h2>
     <input id="nname" data-tp="dash.name_ph" placeholder="Name">
-    <select id="ngame" onchange="toggleMap()">__GAMES__</select>
+    <select id="ngame" onchange="toggleMap();updateHint()">__GAMES__</select>
     <select id="nmap"></select>
     <input id="nport" data-tp="dash.port_ph" placeholder="Port">
     <input id="nsession" data-tp="dash.session_ph" placeholder="Spieleserver-Name">
@@ -3615,7 +3607,9 @@ class Handler(BaseHTTPRequestHandler):
             gamemaps = json.dumps({k: [list(m) for m in p.maps]
                                    for k, p in games.PROFILES.items() if p.maps},
                                   ensure_ascii=False)
+            from . import hints as _hints
             self._html(_render(DASH.replace("__GAMES__", games_opts)
+                                  .replace("__GAMEHINTS__", json.dumps(_hints.alle(), ensure_ascii=False))
                                   .replace("__GAMEMAPS__", gamemaps)))
             return
         if path.startswith("/i/"):

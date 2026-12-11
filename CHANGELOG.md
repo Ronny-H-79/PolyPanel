@@ -1,3 +1,16 @@
+## [0.99] - 2026-12-10
+
+### Geaendert
+- Der Hinweis-Kasten stimmt jetzt fuer **jedes** Spiel: Groesse, Ports und RAM kommen aus einer
+  Tabelle (`hints.py`) statt aus sieben fest eingetragenen Spielen. Vorher blieben bei den neuen
+  Spielen die ARK-Werte stehen, sobald man die Auswahl wechselte.
+- Groessen sind, wo moeglich, **gemessen** (ETS2 1,3 GB, Palworld 4,6 GB, Zomboid 6,8 GB,
+  Valheim 2 GB, Core Keeper 570 MB, Unturned 1,9 GB, Avorion 185 MB, Rust 5,3 GB, Conan 4,3 GB,
+  V Rising 2,0 GB, Garry's Mod 6,5 GB, Sons of the Forest 3,3 GB, Soulmask 5,4 GB,
+  Nightingale 11 GB, ASKA 1,2 GB). Bei den sieben Spielen mit Steam-Anmeldung steht das im Feld.
+- Ports werden aus dem Spielprofil abgeleitet (Steuerkanal nur, wenn das Spiel wirklich einen hat).
+- Die Auswahl "Neue Instanz" aktualisiert den Hinweis jetzt beim Wechseln.
+
 ## [0.98] - 2026-12-10
 
 ### Neu
