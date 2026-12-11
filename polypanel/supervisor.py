@@ -170,13 +170,24 @@ class Supervisor:
         if action == "start":
             if runner.is_running(self.inst):
                 return "laeuft bereits"
+            if self.state.get("update_stayed_off") == datetime.now().strftime("%Y-%m-%d"):
+                return "uebersprungen: war beim Update aus"
             pid = runner.start(self.inst)
             return "gestartet (PID %d)" % pid
         if action == "stop":
             runner.mark_stopped(self.inst)
             return runner.stop(self.inst, timeout=90)
         if action == "update":
-            runner.update_installed(self.inst, restart_after=True)
+            res = runner.update_installed(self.inst, restart_after=True, keep_stopped=True)
+            if res.get("stayed_off"):
+                # Karte war aus: aktualisiert, bleibt aus, Notstarts heute aushebeln
+                self.state["update_stayed_off"] = datetime.now().strftime("%Y-%m-%d")
+                _save_state(self.inst, self.state)
+                return "aktualisiert, bleibt aus (war vorher aus)"
+            if not res.get("ok"):
+                details = res.get("steps")
+                text = "; ".join(str(s) for s in details) if isinstance(details, list) else ""
+                return "Update fehlgeschlagen: %s" % text
             return "Update + Neustart angestossen"
         if action == "saveworld":
             return self._rcon("SaveWorld") or "Welt gespeichert"

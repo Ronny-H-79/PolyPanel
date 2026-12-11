@@ -757,8 +757,14 @@ def check_update(inst: Instance, max_age: float | None = None) -> dict[str, obje
     return daten
 
 def update_installed(inst: Instance, restart_after: bool = True,
-                     validate_update: bool = True) -> dict[str, object]:
-    """Sauber updaten: stoppen, Backup, SteamCMD, wieder starten - unter Wartungssperre."""
+                     validate_update: bool = True,
+                     keep_stopped: bool = False) -> dict[str, object]:
+    """Sauber updaten: stoppen, Backup, SteamCMD, wieder starten - unter Wartungssperre.
+
+    keep_stopped: lief die Instanz vor dem Update nicht, bleibt sie danach aus.
+    Damit aktualisiert der Zeitplan auch Karten, die gerade nicht laufen, ohne sie
+    hochzufahren.
+    """
     with maintenance(inst, "Update"):
         steps: list[str] = []
         was_running = is_running(inst)
@@ -778,11 +784,15 @@ def update_installed(inst: Instance, restart_after: bool = True,
         if rc != 0:
             return {"ok": False, "steps": steps, "restart": False}
         started = False
-        if restart_after:
+        stays_off = bool(keep_stopped and not was_running)
+        if restart_after and not stays_off:
             try:
                 pid = start(inst, wait=300)
                 started = True
                 steps.append("start: PID %s" % pid)
             except RunnerError as exc:
                 steps.append("start fehlgeschlagen: %s" % exc)
-        return {"ok": rc == 0 and started, "steps": steps, "restart": started}
+        elif stays_off:
+            steps.append("bleibt aus (lief vor dem Update nicht)")
+        return {"ok": rc == 0 and (started or stays_off), "steps": steps,
+                "restart": started, "stayed_off": stays_off}

@@ -1,3 +1,12 @@
+## [0.112] - 2026-12-11
+
+### Geaendert
+- **Zeitplan-Updates lassen gestoppte Karten gestoppt**: Lief eine Instanz vor dem Update nicht,
+  wird sie aktualisiert, aber nicht gestartet - und die Notstart-Aufgaben des Tages greifen fuer
+  sie nicht. Bisher hat der Zeitplan jede faellige Karte hochgefahren, auch wenn sie absichtlich
+  aus war. Das Supervisor-Log sagt jetzt "aktualisiert, bleibt aus (war vorher aus)" bzw.
+  "uebersprungen: war beim Update aus".
+
 ## [0.111] - 2026-12-10
 
 ### Behoben
