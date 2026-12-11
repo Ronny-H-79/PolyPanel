@@ -1354,7 +1354,7 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
     <div class="meta" id="updstate"></div>
     <pre id="updhist" style="margin:8px 0 0;max-height:180px;overflow:auto">…</pre>
     <details style="margin-top:8px" id="upddet"><summary class="meta" data-t="updh.last">Letzte Update-Ausgabe</summary>
-      <label class="meta" style="display:flex;gap:6px;align-items:center;margin:6px 0 2px">
+      <label class="meta" style="display:inline-flex;gap:6px;align-items:center;justify-content:flex-start;width:auto;margin:6px 0 2px">
         <input type="checkbox" id="updfollow" checked> <span data-t="updh.follow">mitlaufen (automatisch ans Ende springen)</span>
       </label>
       <pre id="updlog" style="margin:0;max-height:240px;overflow:auto">…</pre>

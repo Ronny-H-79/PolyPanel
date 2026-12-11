@@ -1,3 +1,8 @@
+## [0.109] - 2026-12-10
+
+### Geaendert
+- Haken "mitlaufen" sitzt jetzt links direkt neben dem Text statt mittig in der Zeile.
+
 ## [0.108] - 2026-12-10
 
 ### Neu

@@ -1,3 +1,8 @@
+## [0.109] - 2026-12-10
+
+### Changed
+- The "follow" checkbox now sits left next to its label instead of in the middle of the row.
+
 ## [0.108] - 2026-12-10
 
 ### Added
