@@ -1,3 +1,9 @@
+## [0.108] - 2026-12-10
+
+### Added
+- The SteamCMD output **follows along**: a new "follow" checkbox jumps to the end automatically
+  as long as you do not scroll up yourself (then it switches off so you can read).
+
 ## [0.107] - 2026-12-10
 
 ### Added

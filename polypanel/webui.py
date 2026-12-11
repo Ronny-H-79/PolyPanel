@@ -1354,7 +1354,10 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
     <div class="meta" id="updstate"></div>
     <pre id="updhist" style="margin:8px 0 0;max-height:180px;overflow:auto">…</pre>
     <details style="margin-top:8px" id="upddet"><summary class="meta" data-t="updh.last">Letzte Update-Ausgabe</summary>
-      <pre id="updlog" style="margin:4px 0 0;max-height:240px;overflow:auto">…</pre>
+      <label class="meta" style="display:flex;gap:6px;align-items:center;margin:6px 0 2px">
+        <input type="checkbox" id="updfollow" checked> <span data-t="updh.follow">mitlaufen (automatisch ans Ende springen)</span>
+      </label>
+      <pre id="updlog" style="margin:0;max-height:240px;overflow:auto">…</pre>
     </details>
     <script>
     (function(){
@@ -1368,6 +1371,14 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
       var basis='/api/update/history?token='+tok+'&name='+name;
       var lauf='/api/update/progress?token='+tok+'&name='+name;
       var warLaufend=false, endeZeit=0;
+      var folgen=document.getElementById('updfollow');
+      // Wer hochscrollt, will lesen - dann nicht mehr automatisch nachziehen.
+      if(l) l.addEventListener('scroll',function(){
+        if(!folgen) return;
+        var unten = l.scrollHeight - l.scrollTop - l.clientHeight < 40;
+        if(!unten) folgen.checked=false;
+      });
+      function ansEnde(){ if(l && folgen && folgen.checked){ l.scrollTop = l.scrollHeight; } }
       function setz(t){ if(st) st.textContent=t; }
       function tick(){
         if(document.visibilityState && document.visibilityState!=='visible') return;
@@ -1377,7 +1388,7 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
             warLaufend=true; endeZeit=0;
             setz('● Update laeuft - Ausgabe folgt live');
             if(det) det.open=true;
-            if(l&&p.log&&p.log.length) l.textContent=p.log.join(NL);
+            if(l&&p.log&&p.log.length){ l.textContent=p.log.join(NL); ansEnde(); }
           } else {
             if(warLaufend){ warLaufend=false; endeZeit=Date.now(); }
             if(endeZeit && Date.now()-endeZeit < 30000) setz('● Update beendet');
@@ -1386,7 +1397,7 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
           fetch(basis).then(function(r){ return r.json(); }).then(function(d){
             var e=(d&&d.eintraege)||[], g=(d&&d.log)||[];
             if(h) h.textContent = e.length? e.join(NL) : 'Noch kein Update protokolliert.';
-            if(l&&!aktiv&&g.length) l.textContent=g.join(NL);
+            if(l&&!aktiv&&g.length){ l.textContent=g.join(NL); ansEnde(); }
           }).catch(function(){});
         }).catch(function(){ if(h&&h.textContent==='…') h.textContent='—'; });
       }
