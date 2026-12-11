@@ -1516,6 +1516,15 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
       <input id="snapKeep" type="number" min="1" max="40" placeholder="3"></div>
   </section>
 
+  <section class="tab tab-server wide"><h2 data-t="updh.title">Update-Verlauf</h2>
+    <div class="meta" data-t="updh.hint">Wann zuletzt aktualisiert wurde, welcher Build vorher und
+      nachher installiert war und das Ergebnis. Die vollstaendige SteamCMD-Ausgabe steht im
+      letzten Block darunter.</div>
+    <pre id="updhist" style="margin:8px 0 0;max-height:220px;overflow:auto">…</pre>
+    <div class="meta" style="margin-top:10px" data-t="updh.last">Letzte Update-Ausgabe</div>
+    <pre id="updlog" style="margin:4px 0 0;max-height:220px;overflow:auto">…</pre>
+  </section>
+
   <section class="tab tab-server"><h2 data-t="notify.title">Benachrichtigungen (Discord)</h2>
     <div class="meta" data-t="notify.hint">Webhook-Adresse aus Discord (Servereinstellungen → Integrationen → Webhooks).
       Meldungen: Absturz, Hänger-Neustart, neues Server-Update, Backup-Fehler.</div>
@@ -2201,11 +2210,21 @@ async function modInfo(id){
     ${m.url?`<div style="margin-top:12px"><a href="${m.url}" target="_blank">Auf CurseForge öffnen</a></div>`:''}`;
 }
 function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+async function loadUpdateHistory(){
+  const h=document.getElementById('updhist'), l=document.getElementById('updlog');
+  if(!h && !l) return;
+  try{
+    const d=JSON.parse(await api('/api/update/history'));
+    if(h) h.textContent = (d.eintraege&&d.eintraege.length) ? d.eintraege.join('\n') : L['updh.none'];
+    if(l) l.textContent = (d.log&&d.log.length) ? d.log.join('\n') : '—';
+  }catch(e){ if(h) h.textContent='—'; }
+}
 function showTab(name, btn){
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on', el.classList.contains('tab-'+name)));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
   if(btn) btn.classList.add('on');
   try{ localStorage.setItem('PolyPanel.tab', name); if(history.replaceState) history.replaceState(null,'','#'+name); }catch(e){}
+  if(name==='server'){ try{ loadUpdateHistory(); }catch(e){} }
   if(name==='files'){ try{ dateien(DATEI_PFAD); renderSftp(); dDropInit(); }catch(e){} }
   if(name==='mods'){
     if(!['ark','arkse'].includes(document.body.dataset.game)) loadInstalledMods();   // ARK hat seine Liste darunter
@@ -3778,6 +3797,15 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/mods/suggest":
             self._json(_translate_hits(modlib.suggest(q.get("q", [""])[0]), "summary", limit=8))
+            return
+        if path == "/api/update/history":
+            inst_h = self._inst(q)
+            if not inst_h:
+                self._json({"eintraege": [], "log": []})
+                return
+            self._json({"eintraege": runner.update_history(inst_h, 30),
+                        "log": runner.tail(runner.update_log_path(inst_h), 25)
+                        if os.path.exists(runner.update_log_path(inst_h)) else []})
             return
         if path == "/api/update/progress":
             inst_p = self._inst(q)

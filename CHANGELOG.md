@@ -1,3 +1,17 @@
+## [0.103] - 2026-12-10
+
+### Neu
+- **Update-Verlauf** im Reiter Verwaltung: pro Update eine Zeile mit Zeitpunkt, Build vorher,
+  Ergebnis (rc) und Build nachher - mit Vermerk "(neu)", wenn sich der Build geaendert hat.
+  Darunter steht die letzte vollstaendige SteamCMD-Ausgabe.
+- Die Historie liegt in `<Instanz>/.update-history.log` (letzte 400 Zeilen), gefuellt von
+  `runner.update()`; automatische Updates laufen durch denselben Code und erscheinen ebenfalls.
+- Neuer Endpunkt `/api/update/history`.
+
+### Warum
+- Bisher war der Update-Text nur waehrend des Laufs sichtbar (`/api/update/progress`), danach
+  ueberschrieb ihn der naechste Lauf. Jetzt bleibt nachvollziehbar, wann was installiert wurde.
+
 ## [0.102] - 2026-12-10
 
 ### Behoben

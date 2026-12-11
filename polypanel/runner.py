@@ -589,6 +589,31 @@ def update_log_path(inst: Instance) -> str:
     return os.path.join(inst.directory, ".update.log")
 
 
+def update_history_path(inst: Instance) -> str:
+    """Kurzprotokoll aller Updates (Zeitpunkt, Build vorher/nachher, Ergebnis)."""
+    return os.path.join(inst.directory, ".update-history.log")
+
+
+def update_history(inst: Instance, zeilen: int = 40) -> list[str]:
+    try:
+        with open(update_history_path(inst), encoding="utf-8", errors="replace") as fh:
+            return fh.read().splitlines()[-zeilen:]
+    except OSError:
+        return []
+
+
+def _history_notiz(inst: Instance, text: str) -> None:
+    """Eine Zeile ins Update-Kurzprotokoll schreiben und es klein halten."""
+    pfad = update_history_path(inst)
+    try:
+        zeilen = update_history(inst, 400)
+        zeilen.append(text)
+        with open(pfad, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(zeilen[-400:]) + "\n")
+    except OSError:
+        pass
+
+
 def update(inst: Instance, validate: bool = True) -> int:
     """SteamCMD-Update. Die Ausgabe landet in .update.log, damit die Oberflaeche mitlesen kann."""
     if is_running(inst):
@@ -605,6 +630,9 @@ def update(inst: Instance, validate: bool = True) -> int:
     # schon das Schreiben von .update.log (FileNotFoundError statt SteamCMD).
     os.makedirs(inst.directory, exist_ok=True)
     UPDATE_STATE.update({"name": inst.name, "running": True, "started": time.time()})
+    build_vorher = installed_build(inst)
+    _history_notiz(inst, "%s START build=%s validate=%s"
+                   % (time.strftime("%d.%m.%Y %H:%M:%S"), build_vorher or "?", "ja" if validate else "nein"))
     try:
         with open(log, "w", encoding="utf-8", errors="replace") as fh:
             fh.write("steamcmd %s\n" % " ".join(argv[3:]))
@@ -612,7 +640,13 @@ def update(inst: Instance, validate: bool = True) -> int:
             proc = subprocess.Popen(argv, cwd=os.path.expanduser("~/steamcmd"),
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             pump_output(proc.stdout, lambda t: (fh.write(t + "\n"), fh.flush()))
-            return proc.wait()
+            rc = proc.wait()
+            build_nachher = installed_build(inst)
+            _history_notiz(inst, "%s ENDE rc=%d build=%s%s"
+                           % (time.strftime("%d.%m.%Y %H:%M:%S"), rc,
+                              build_nachher or "?",
+                              "" if build_nachher == build_vorher else " (neu)"))
+            return rc
     finally:
         UPDATE_STATE["running"] = False
 

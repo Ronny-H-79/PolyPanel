@@ -1,3 +1,17 @@
+## [0.103] - 2026-12-10
+
+### Added
+- **Update history** in the Management tab: one line per update with timestamp, build before,
+  result (rc) and build after - marked "(neu)" when the build changed. Below it the full output of
+  the last SteamCMD run.
+- The history lives in `<instance>/.update-history.log` (last 400 lines), written by
+  `runner.update()`; scheduled updates use the same code and show up too.
+- New endpoint `/api/update/history`.
+
+### Why
+- Before, the update text was only visible during the run (`/api/update/progress`); the next run
+  overwrote it. Now it stays traceable when what was installed.
+
 ## [0.102] - 2026-12-10
 
 ### Fixed
