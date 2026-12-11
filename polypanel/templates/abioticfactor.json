@@ -1,0 +1,30 @@
+{
+  "label": "Abiotic Factor",
+  "key": "abioticfactor",
+  "app_id": "2857200",
+  "verified": false,
+  "wine": true,
+  "exe": "AbioticFactor/Binaries/Win64/AbioticFactorServer-Win64-Shipping.exe",
+  "args": [
+    "AbioticFactor",
+    "-stdout",
+    "-FullStdOutLogOutput",
+    "-Port={port}",
+    "-QueryPort={query_port}",
+    "-SteamServerName=\"{session_name}",
+    "-SandboxIniPath=Config/WindowsServer/SandboxSettings.ini"
+  ],
+  "ports": {
+    "game": 7777,
+    "query": 27015,
+    "control": 0
+  },
+  "control": "none",
+  "ready": {
+    "kind": "port",
+    "proto": "udp"
+  },
+  "max_players": 16,
+  "login": true,
+  "notes": "Inhalt der App ist anonym gesperrt (SteamCMD laedt nur Steamworks-Redistributables). Erst nach der Steam-Anmeldung installierbar. Vorlage aus dem AMP-Katalog (App-ID, Startprogramm, Ports), auf diesem Server nicht gestartet."
+}

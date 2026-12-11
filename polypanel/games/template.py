@@ -72,7 +72,12 @@ class TemplateGame(GameProfile):
         self.key = spec.get("key") or os.path.splitext(os.path.basename(quelle))[0]
         titel = spec.get("label") or self.key
         self.verified = bool(spec.get("verified", False))
-        self.label = titel if self.verified else titel + " (ungeprueft)"
+        self.needs_login = bool(spec.get("login", False))
+        self.label = titel
+        if self.needs_login:
+            self.label += " · Steam-Anmeldung"
+        if not self.verified:
+            self.label += " (ungeprueft)"
         self.server_app_id = str(spec.get("app_id", ""))
         self.needs_wine = bool(spec.get("wine", False))
         self.control_kind = spec.get("control", "none")

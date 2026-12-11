@@ -1,3 +1,18 @@
+## [0.95] - 2026-12-10
+
+### Added
+- **13 Windows games as templates**, taken from the AMP catalogue (real dedicated-server IDs,
+  executable, ports, arguments): V Rising, Enshrouded, DayZ, Garry's Mod, Sons of the Forest,
+  SCUM, The Forest, Soulmask, Nightingale, ASKA, Abiotic Factor, Bellwright, FOUNDRY.
+  All marked `(ungeprueft)` - none of them has been started on this host yet.
+- Templates may carry `"login": true`; the game list then shows **"· Steam-Anmeldung"**.
+
+### Measured (anonymous SteamCMD download, 90 s per app)
+- Content arrives: V Rising 2.0 GB · Garry's Mod 6.5 GB · Sons of the Forest 3.3 GB ·
+  Soulmask 5.4 GB · Nightingale 11 GB · ASKA 1.2 GB
+- Only Steamworks redistributables (login required): Enshrouded, DayZ, SCUM, The Forest,
+  Abiotic Factor, Bellwright, FOUNDRY - those seven are marked "Steam-Anmeldung".
+
 ## [0.94] - 2026-12-10
 
 ### Added

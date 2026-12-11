@@ -1,0 +1,25 @@
+{
+  "label": "ASKA",
+  "key": "aska",
+  "app_id": "3246670",
+  "verified": false,
+  "wine": true,
+  "exe": "AskaServer.exe",
+  "args": [
+    "-propertiesPath",
+    "server properties.txt"
+  ],
+  "ports": {
+    "game": 7777,
+    "query": 27015,
+    "control": 0
+  },
+  "control": "none",
+  "ready": {
+    "kind": "port",
+    "proto": "udp"
+  },
+  "max_players": 16,
+  "login": false,
+  "notes": "Anonymer Download liefert Inhalt (geprueft). Vorlage aus dem AMP-Katalog: App-ID, Startprogramm, Ports. Auf diesem Server noch nicht gestartet."
+}

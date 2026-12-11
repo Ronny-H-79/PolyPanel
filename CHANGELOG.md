@@ -1,3 +1,18 @@
+## [0.95] - 2026-12-10
+
+### Neu
+- **13 Windows-Spiele als Vorlagen** aus dem AMP-Katalog uebernommen (echte Dedicated-Server-IDs,
+  Startprogramm, Ports, Argumente): V Rising, Enshrouded, DayZ, Garry's Mod, Sons of the Forest,
+  SCUM, The Forest, Soulmask, Nightingale, ASKA, Abiotic Factor, Bellwright, FOUNDRY.
+  Alle als `(ungeprueft)` gekennzeichnet - sie sind noch nicht auf diesem Server gestartet.
+- Vorlagen koennen `"login": true` tragen; dann steht im Auswahlfeld **"· Steam-Anmeldung"**.
+
+### Gemessen (anonymer SteamCMD-Download, 90 s je App)
+- Inhalt kommt an: V Rising 2,0 GB · Garry's Mod 6,5 GB · Sons of the Forest 3,3 GB ·
+  Soulmask 5,4 GB · Nightingale 11 GB · ASKA 1,2 GB
+- Nur Steamworks-Redistributables (also Login noetig): Enshrouded, DayZ, SCUM, The Forest,
+  Abiotic Factor, Bellwright, FOUNDRY - diese sieben sind mit "Steam-Anmeldung" markiert.
+
 ## [0.94] - 2026-12-10
 
 ### Neu
