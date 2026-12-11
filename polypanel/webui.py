@@ -75,6 +75,7 @@ _POST_ROUTES: dict[str, str] = {
     "/api/snapshot/restore": "_post_snapshots",
     "/api/start": "_post_server",
     "/api/stop": "_post_server",
+    "/api/stop-all": "_post_stop_all",
     "/api/tasks": "_post_schedule",
     "/api/unban": "_post_bans",
     "/api/update": "_post_server",
@@ -342,6 +343,11 @@ padding:6px 0;border-top:1px solid #12241f}
 .setrow input[type=text],.setrow input[type=number]{margin:0}
 .setrow .bool{display:flex;justify-content:flex-end}
 .setrow input[type=checkbox]{width:auto;transform:scale(1.25);margin:0}
+/* Leiste mittig zwischen Panels und Instanzkarten */
+.cardbar{display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:0 24px;margin:2px 0 -4px}
+.cardbar button{padding:4px 10px;font-size:11px}
+@media (max-width:720px){.cardbar{padding:0 10px;margin:6px 0 0}}
 .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));padding:12px 12px 12px}
 .cardgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .cardmain{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -744,6 +750,11 @@ document.addEventListener('DOMContentLoaded', function(){ updateHint(); fillMap(
   </section>
 </main>
 <div id="actbanner" style="display:none;margin:10px 0;padding:10px 14px;border-radius:8px;background:#123;border:1px solid #2a6;color:#bfe"></div>
+<div class="cardbar">
+  <span class="meta" id="cardcount"></span>
+  <button onclick="stopAll()" id="stopallbtn"
+    data-t="dash.stop_all" title="Alle laufenden Server speichern und stoppen">Alle stoppen</button>
+</div>
 <div class="cards" id="cards"></div>
 <script>""" + BG_JS + """
 const L=__LANGJSON__;
@@ -810,6 +821,8 @@ async function load(){
     if(!s || _now-l.ts>25000 || s.action) delete window.LOCAL_ACT[n];
   });
   document.getElementById('cnt').textContent=list.length+' '+L[list.length===1?'dash.instance_single':'dash.instances'];
+  const _laufend=list.filter(x=>x.running).length, _cc=document.getElementById('cardcount');
+  if(_cc) _cc.textContent=_laufend+' '+(L['dash.running_of']||'')+' '+list.length;
   document.getElementById('cards').innerHTML=list.map(i=>`
     <div class="card${i.running?' running':''}">
       ${i.map_image?`<div class="bgimg" style="background-image:url('${i.map_image}?token=${encodeURIComponent(T)}')"></div>`:''}
@@ -1140,6 +1153,18 @@ async function openChangelog(){
   if(!d.ok){ box.innerHTML='<div class="meta">'+(d.error||'')+'</div>'; return; }
   box.innerHTML='<div style="max-height:64vh;overflow:auto;padding-right:6px">'+_mdToHtml(d.text)+'</div>'+
     (d.url?('<div style="margin-top:10px"><a href="'+d.url+'" target="_blank">'+L['self.on_github']+'</a></div>'):'');
+}
+async function stopAll(){
+  if(!confirm(L['dash.stop_all_ask']||'Alle laufenden Server speichern und stoppen?')) return;
+  const b=document.getElementById('stopallbtn');
+  if(b){ b.disabled=true; b.textContent='…'; }
+  try{
+    const r=JSON.parse(await api('/api/stop-all',{method:'POST'}));
+    const o=document.getElementById('actbanner');
+    if(o){ o.style.display=''; o.textContent=(L['dash.stop_all_done']||'')+' '+r.laufend; }
+  }catch(e){ alert('Fehler beim Stoppen'); }
+  if(b){ b.disabled=false; b.textContent=L['dash.stop_all']; }
+  setTimeout(function(){ location.reload(); }, 4000);
 }
 async function restartPanel(){
   if(!confirm(L['self.restart_ask']||'Panel neu starten?')) return;
@@ -4679,6 +4704,26 @@ class Handler(BaseHTTPRequestHandler):
                     ACTIONS.pop(inst.name, None)
             threading.Thread(target=_act, daemon=True).start()
             self._json({"ok": True, "info": "%s ausgeloest" % path.split("/")[-1]})
+            return
+        if path == "/api/stop-all":
+            laufend = [i for i in (registry.load(n) for n in registry.names())
+                       if i and runner.is_running(i)]
+
+            def _alle() -> None:
+                # nacheinander: jedes Spiel speichert beim Stoppen
+                for obj in laufend:
+                    try:
+                        ACTIONS[obj.name] = "stop"
+                        _log_step(obj, "stop angefordert (alle stoppen)")
+                        _log_step(obj, "stop: %s" % runner.stop(obj))
+                    except Exception as exc:      # noqa: BLE001 - naechste Instanz weiter
+                        _log_step(obj, "stop fehlgeschlagen: %s" % exc)
+                    finally:
+                        ACTIONS.pop(obj.name, None)
+
+            if laufend:
+                threading.Thread(target=_alle, daemon=True).start()
+            self._json({"ok": True, "laufend": len(laufend)})
             return
         if path == "/api/stop":
             inst = self._inst(q)

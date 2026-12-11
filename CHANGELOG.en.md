@@ -1,3 +1,11 @@
+## [0.101] - 2026-12-10
+
+### Added
+- Bar **centred between panels and instance cards** with a counter ("2 running of 3") and a
+  **"Stop all"** button - same as in AscendedPanel. Stops one after another including saving,
+  asks for confirmation, reloads afterwards.
+- New endpoint `/api/stop-all`.
+
 ## [0.100] - 2026-12-10
 
 ### Fixed

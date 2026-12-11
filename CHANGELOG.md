@@ -1,3 +1,11 @@
+## [0.101] - 2026-12-10
+
+### Neu
+- Leiste **mittig zwischen Panels und Instanzkarten** mit Zaehler ("2 laufend von 3") und Knopf
+  **"Alle stoppen"** - wie im AscendedPanel. Stoppt nacheinander inklusive Speichern, fragt vorher
+  nach, laedt die Seite danach neu.
+- Neuer Endpunkt `/api/stop-all`.
+
 ## [0.100] - 2026-12-10
 
 ### Behoben
