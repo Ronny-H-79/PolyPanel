@@ -1348,6 +1348,15 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
     </div>
   </section>
 
+  <section class="tab tab-overview on wide" id="updsec"><h2 data-t="updh.title">Update-Verlauf</h2>
+    <div class="meta" data-t="updh.hint">Wann zuletzt aktualisiert wurde, welcher Build vorher und
+      nachher installiert war und das Ergebnis. Die vollstaendige SteamCMD-Ausgabe steht darunter.</div>
+    <pre id="updhist" style="margin:8px 0 0;max-height:180px;overflow:auto">…</pre>
+    <details style="margin-top:8px"><summary class="meta" data-t="updh.last">Letzte Update-Ausgabe</summary>
+      <pre id="updlog" style="margin:4px 0 0;max-height:240px;overflow:auto">…</pre>
+    </details>
+  </section>
+
   <section class="tab tab-overview on wide" id="logsec"><h2 data-t="inst.log">Server-Log</h2><pre id="log">…</pre></section>
 
   <section class="tab tab-overview on"><h2 data-t="inst.commands">Befehle</h2>
@@ -1514,15 +1523,6 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
     <div class="setrow" style="margin-top:10px"><label><b data-t="snap.keep">Auto-Snapshots behalten</b>
       <small data-t="snap.keep_hint">hint</small></label>
       <input id="snapKeep" type="number" min="1" max="40" placeholder="3"></div>
-  </section>
-
-  <section class="tab tab-server wide"><h2 data-t="updh.title">Update-Verlauf</h2>
-    <div class="meta" data-t="updh.hint">Wann zuletzt aktualisiert wurde, welcher Build vorher und
-      nachher installiert war und das Ergebnis. Die vollstaendige SteamCMD-Ausgabe steht im
-      letzten Block darunter.</div>
-    <pre id="updhist" style="margin:8px 0 0;max-height:220px;overflow:auto">…</pre>
-    <div class="meta" style="margin-top:10px" data-t="updh.last">Letzte Update-Ausgabe</div>
-    <pre id="updlog" style="margin:4px 0 0;max-height:220px;overflow:auto">…</pre>
   </section>
 
   <section class="tab tab-server"><h2 data-t="notify.title">Benachrichtigungen (Discord)</h2>
@@ -1723,6 +1723,7 @@ function lnrInit(){
     lnrSync(id);
   });
 }
+document.addEventListener('DOMContentLoaded',function(){ try{ loadUpdateHistory(); }catch(e){} });
 document.addEventListener('DOMContentLoaded',lnrInit);
 setTimeout(lnrInit,1500);
 

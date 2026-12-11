@@ -1,3 +1,10 @@
+## [0.104] - 2026-12-10
+
+### Changed
+- The **update history** now lives in the instance **overview** (above the server log) instead of
+  under Management: history lines on top, the last SteamCMD output collapsible below. Loads when
+  the instance page opens.
+
 ## [0.103] - 2026-12-10
 
 ### Added

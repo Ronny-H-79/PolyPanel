@@ -1,3 +1,10 @@
+## [0.104] - 2026-12-10
+
+### Geaendert
+- Der **Update-Verlauf** steht jetzt in der **Uebersicht** der Instanz (direkt ueber dem
+  Server-Log), nicht mehr unter Verwaltung: Verlaufszeilen oben, die letzte SteamCMD-Ausgabe
+  aufklappbar darunter. Wird beim Oeffnen der Instanz geladen.
+
 ## [0.103] - 2026-12-10
 
 ### Neu
