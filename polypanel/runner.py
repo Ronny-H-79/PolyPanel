@@ -594,6 +594,35 @@ def update_lock_path(inst: Instance) -> str:
     return os.path.join(inst.directory, ".update.lock")
 
 
+def update_laeuft(inst: Instance) -> bool:
+    """Laeuft wirklich ein Update? Die Lock-Datei kann verwaist sein, wenn der Prozess
+    (z. B. durch einen Neustart des Web-Dienstes) beendet wurde - dann PID pruefen."""
+    pfad = update_lock_path(inst)
+    try:
+        with open(pfad, encoding="utf-8") as fh:
+            felder = fh.read().split()
+    except OSError:
+        return False
+    pid = int(felder[0]) if felder and felder[0].isdigit() else 0
+    lebendig = True
+    if pid:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            lebendig = False
+        except PermissionError:
+            lebendig = True
+    if not lebendig:
+        try:
+            os.unlink(pfad)
+        except OSError:
+            pass
+        _history_notiz(inst, "%s ABBRUCH Update-Prozess %d war nicht mehr da"
+                       % (time.strftime("%d.%m.%Y %H:%M:%S"), pid))
+        return False
+    return True
+
+
 def update_history_path(inst: Instance) -> str:
     """Kurzprotokoll aller Updates (Zeitpunkt, Build vorher/nachher, Ergebnis)."""
     return os.path.join(inst.directory, ".update-history.log")

@@ -3804,7 +3804,7 @@ class Handler(BaseHTTPRequestHandler):
                     # ein laufendes Update oder eine Installation war unsichtbar.
                     if obj.name in INSTALLS:
                         row["action"] = "install"
-                    elif os.path.exists(runner.update_lock_path(obj)):
+                    elif runner.update_laeuft(obj):
                         row["action"] = "update"
                     else:
                         row["action"] = ACTIONS.get(row["name"], "")
@@ -3863,8 +3863,7 @@ class Handler(BaseHTTPRequestHandler):
             log = runner.update_log_path(inst_p) if inst_p else ""
             lines = runner.tail(log, 40) if log and os.path.exists(log) else []
             state["log"] = lines
-            lock = runner.update_lock_path(inst_p) if inst_p else ""
-            state["active"] = bool(lock and os.path.exists(lock))
+            state["active"] = runner.update_laeuft(inst_p) if inst_p else False
             state["running"] = state["active"]
             self._json(state)
             return

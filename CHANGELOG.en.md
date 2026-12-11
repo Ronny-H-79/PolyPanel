@@ -1,3 +1,10 @@
+## [0.110] - 2026-12-10
+
+### Fixed
+- "UPDATING" remained after an aborted update (process gone, lock file left behind). Now
+  `runner.update_laeuft()` checks the PID stored in the lock; if the process is gone the file is
+  removed and a "ABBRUCH ... war nicht mehr da" line is added to the history.
+
 ## [0.109] - 2026-12-10
 
 ### Changed
