@@ -1,3 +1,9 @@
+## [0.100] - 2026-12-10
+
+### Fixed
+- The note pointed to the wrong place for the Steam login. It lives in the **Management** tab
+  (Instance → Management → Steam login), not under Settings.
+
 ## [0.99] - 2026-12-10
 
 ### Changed

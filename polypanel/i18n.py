@@ -94,7 +94,7 @@ T: dict[str, dict[str, str]] = {
     "dash.not_installed": {"de": "nicht installiert", "en": "not installed"},
     "dash.note": {"de": "Hinweis", "en": "Note"},
     "dash.steam_title": {"de": "Steam-Anmeldung", "en": "Steam login"},
-    "dash.steam_hint": {"de": "Spiele mit dem Zusatz \u201e\u00b7 Steam-Anmeldung\u201c liegen in Depots, die SteamCMD nur mit einem Steam-Konto ausliefert. Anmelden unter Instanz \u2192 Einstellungen \u2192 Steam-Anmeldung; das Passwort wird nicht gespeichert, nur der Sitzungs-Token.", "en": "Games marked \u201c\u00b7 Steam-Anmeldung\u201d live in depots that SteamCMD only delivers to a Steam account. Sign in under Instance \u2192 Settings \u2192 Steam login; the password is not stored, only the session token."},
+    "dash.steam_hint": {"de": "Spiele mit dem Zusatz \u201e\u00b7 Steam-Anmeldung\u201c liegen in Depots, die SteamCMD nur mit einem Steam-Konto ausliefert. Anmelden unter Instanz \u2192 Verwaltung \u2192 Steam-Anmeldung; das Passwort wird nicht gespeichert, nur der Sitzungs-Token.", "en": "Games marked \u201c\u00b7 Steam-Anmeldung\u201d live in depots that SteamCMD only delivers to a Steam account. Sign in under Instance \u2192 Management \u2192 Steam login; the password is not stored, only the session token."},
     "dash.steam_none": {"de": "Status: nicht angemeldet", "en": "Status: not signed in"},
     "dash.steam_as": {"de": "Status: angemeldet als", "en": "Status: signed in as"},
     "dash.install_size": {"de": "SteamCMD lädt ~12,4 GB pro Instanz",

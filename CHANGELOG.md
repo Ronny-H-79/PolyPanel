@@ -1,3 +1,9 @@
+## [0.100] - 2026-12-10
+
+### Behoben
+- Der Hinweis nannte den falschen Ort fuer die Steam-Anmeldung. Sie liegt im Reiter
+  **Verwaltung** (Instanz → Verwaltung → Steam-Anmeldung), nicht unter Einstellungen.
+
 ## [0.99] - 2026-12-10
 
 ### Geaendert
