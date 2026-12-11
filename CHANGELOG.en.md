@@ -1,3 +1,10 @@
+## [0.111] - 2026-12-10
+
+### Fixed
+- **Backup folder grew without bound**: `prune()` moves old backups to `.trash/` and nothing ever
+  deleted them (132 GB on the ARK host on 2026-12-11). `_trash_purge()` now keeps the two newest
+  entries and deletes anything older than three days, on every prune run.
+
 ## [0.110] - 2026-12-10
 
 ### Fixed

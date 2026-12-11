@@ -170,6 +170,40 @@ def delete(inst: Instance, filename: str) -> bool:
         return False
 
 
+TRASH_KEEP = 2          # so viele geprunete Backups bleiben als Notnagel liegen
+TRASH_TAGE = 3          # aeltere .trash-Eintraege werden endgueltig geloescht
+
+
+def _trash_purge(inst: Instance) -> int:
+    """`.trash/` begrenzen: aeltere Eintraege und alles ueber TRASH_KEEP wird geloescht.
+
+    Ohne das waechst der Ordner unbegrenzt: jeder Prune-Lauf verschiebt Backups hinein, und
+    nichts raeumt sie je weg (am 11.12.2026 waren das 132 GB auf drachenbande).
+    """
+    trash = os.path.join(_backup_dir(inst), ".trash")
+    if not os.path.isdir(trash):
+        return 0
+    grenze = time.time() - TRASH_TAGE * 86400
+    eintraege = []
+    for name in os.listdir(trash):
+        pfad = os.path.join(trash, name)
+        try:
+            eintraege.append((os.path.getmtime(pfad), pfad))
+        except OSError:
+            continue
+    eintraege.sort(reverse=True)
+    geloescht = 0
+    for index, (mtime, pfad) in enumerate(eintraege):
+        if index < TRASH_KEEP and mtime >= grenze:
+            continue
+        try:
+            os.unlink(pfad)
+            geloescht += 1
+        except OSError:
+            continue
+    return geloescht
+
+
 def prune(inst: Instance, keep: int = 10) -> int:
     """Alte Backups nicht loeschen, sondern in .trash/ verschieben (nachvollziehbar)."""
     if keep is None or keep <= 0:
@@ -184,4 +218,5 @@ def prune(inst: Instance, keep: int = 10) -> int:
             moved += 1
         except OSError:
             continue
+    _trash_purge(inst)
     return moved

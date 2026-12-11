@@ -1,3 +1,10 @@
+## [0.111] - 2026-12-10
+
+### Behoben
+- **Backup-Ordner wuchs unbegrenzt**: `prune()` verschiebt alte Backups nach `.trash/`, dort wurde
+  aber nie etwas geloescht (am 11.12.2026: 132 GB auf dem ARK-Host). Jetzt begrenzt `_trash_purge()`
+  den Ordner auf die zwei neuesten Eintraege und loescht alles ueber drei Tage - bei jedem Prune-Lauf.
+
 ## [0.110] - 2026-12-10
 
 ### Behoben
