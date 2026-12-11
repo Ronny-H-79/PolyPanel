@@ -1355,6 +1355,24 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
     <details style="margin-top:8px"><summary class="meta" data-t="updh.last">Letzte Update-Ausgabe</summary>
       <pre id="updlog" style="margin:4px 0 0;max-height:240px;overflow:auto">…</pre>
     </details>
+    <script>
+    (function(){
+      // Eigenstaendig, damit es unabhaengig vom restlichen Skriptblock fuellt.
+      var q=new URLSearchParams(location.search);
+      var tok=q.get('token')||'';
+      var teile=location.pathname.split('/');
+      var name=teile.length>2?decodeURIComponent(teile[2]):'';
+      var h=document.getElementById('updhist'), l=document.getElementById('updlog');
+      fetch('/api/update/history?token='+encodeURIComponent(tok)+'&name='+encodeURIComponent(name))
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var e=(d&&d.eintraege)||[], g=(d&&d.log)||[];
+          if(h) h.textContent = e.length? e.join('\n') : 'Noch kein Update protokolliert.';
+          if(l) l.textContent = g.length? g.join('\n') : '—';
+        })
+        .catch(function(){ if(h) h.textContent='—'; });
+    })();
+    </script>
   </section>
 
   <section class="tab tab-overview on wide" id="logsec"><h2 data-t="inst.log">Server-Log</h2><pre id="log">…</pre></section>

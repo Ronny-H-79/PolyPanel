@@ -1,3 +1,10 @@
+## [0.105] - 2026-12-10
+
+### Fixed
+- The update history stayed empty ("…") in the overview because filling it depended on the page's
+  script block. A small self-contained script directly at the section now fills both fields
+  (history + last SteamCMD output), independent of the rest of the page.
+
 ## [0.104] - 2026-12-10
 
 ### Changed

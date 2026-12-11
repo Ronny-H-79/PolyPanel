@@ -1,3 +1,10 @@
+## [0.105] - 2026-12-10
+
+### Behoben
+- Der Update-Verlauf blieb in der Uebersicht leer ("…"), weil das Fuellen am Skriptblock der
+  Seite haengt. Jetzt fuellt ein kleiner eigenstaendiger Skriptblock direkt an der Sektion die
+  beiden Felder (Verlauf + letzte SteamCMD-Ausgabe) - unabhaengig davon, wann der Rest laedt.
+
 ## [0.104] - 2026-12-10
 
 ### Geaendert
