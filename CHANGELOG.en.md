@@ -1,3 +1,11 @@
+## [0.98] - 2026-12-10
+
+### Added
+- The **note** panel (top right) now explains the Steam login: games marked
+  "· Steam-Anmeldung" live in depots that SteamCMD only delivers to an account; sign in under
+  Instance → Settings → Steam login, the password is not stored. Below it shows the current
+  status ("not signed in" or "signed in as <account>").
+
 ## [0.97] - 2026-12-10
 
 ### Changed

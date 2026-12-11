@@ -1,3 +1,11 @@
+## [0.98] - 2026-12-10
+
+### Neu
+- Der **Hinweis** rechts oben erklaert jetzt die Steam-Anmeldung: Spiele mit dem Zusatz
+  "· Steam-Anmeldung" liegen in Depots, die SteamCMD nur mit einem Konto ausliefert; angemeldet
+  wird unter Instanz → Einstellungen → Steam-Anmeldung, das Passwort wird nicht gespeichert.
+  Darunter steht der aktuelle Status ("nicht angemeldet" bzw. "angemeldet als <Konto>").
+
 ## [0.97] - 2026-12-10
 
 ### Geaendert

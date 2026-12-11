@@ -717,7 +717,14 @@ function updateHint(){
   const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
   set('hint_install', h.install); set('hint_ports', h.ports); set('hint_ram', h.ram);
 }
-document.addEventListener('DOMContentLoaded', function(){ updateHint(); fillMap(); });
+async function zeigeSteamStatus(){
+  const ziel=document.getElementById('steamState'); if(!ziel) return;
+  try{
+    const d=JSON.parse(await api('/api/steam'));
+    ziel.textContent = d.konto ? (L['dash.steam_as']+' '+d.konto) : L['dash.steam_none'];
+  }catch(e){ ziel.textContent=L['dash.steam_none']; }
+}
+document.addEventListener('DOMContentLoaded', function(){ updateHint(); fillMap(); zeigeSteamStatus(); });
 </script>
 <main>
   <section><h2 data-t="dash.new_instance">Neue Instanz</h2>
@@ -734,6 +741,13 @@ document.addEventListener('DOMContentLoaded', function(){ updateHint(); fillMap(
       <span data-t="dash.install_label">Installation</span><span id="hint_install" data-t="dash.install_size">SteamCMD</span>
       <span data-t="dash.ports_label">Ports</span><span id="hint_ports" data-t="dash.ports">Ports</span>
       <span data-t="dash.memory_label">Speicher</span><span id="hint_ram" data-t="dash.memory">RAM</span>
+    </div>
+    <div class="hint" style="margin-top:12px">
+      <b data-t="dash.steam_title">Steam-Anmeldung</b><br>
+      <span data-t="dash.steam_hint">Spiele mit dem Zusatz „· Steam-Anmeldung" liegen in Depots, die
+        SteamCMD nur mit einem Steam-Konto ausliefert. Anmelden unter Instanz → Einstellungen →
+        Steam-Anmeldung; das Passwort wird nicht gespeichert, nur der Sitzungs-Token.</span>
+      <div id="steamState" class="meta" style="margin-top:5px"></div>
     </div>
   </section>
 </main>
