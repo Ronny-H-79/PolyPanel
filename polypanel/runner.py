@@ -589,6 +589,11 @@ def update_log_path(inst: Instance) -> str:
     return os.path.join(inst.directory, ".update.log")
 
 
+def update_lock_path(inst: Instance) -> str:
+    """Existiert genau waehrend eines laufenden Updates - auch wenn ein anderer Prozess es startet."""
+    return os.path.join(inst.directory, ".update.lock")
+
+
 def update_history_path(inst: Instance) -> str:
     """Kurzprotokoll aller Updates (Zeitpunkt, Build vorher/nachher, Ergebnis)."""
     return os.path.join(inst.directory, ".update-history.log")
@@ -634,6 +639,11 @@ def update(inst: Instance, validate: bool = True) -> int:
     _history_notiz(inst, "%s START build=%s validate=%s"
                    % (time.strftime("%d.%m.%Y %H:%M:%S"), build_vorher or "?", "ja" if validate else "nein"))
     try:
+        with open(update_lock_path(inst), "w", encoding="utf-8") as lk:
+            lk.write("%d %s\n" % (os.getpid(), time.strftime("%d.%m.%Y %H:%M:%S")))
+    except OSError:
+        pass
+    try:
         with open(log, "w", encoding="utf-8", errors="replace") as fh:
             fh.write("steamcmd %s\n" % " ".join(argv[3:]))
             fh.flush()
@@ -649,6 +659,10 @@ def update(inst: Instance, validate: bool = True) -> int:
             return rc
     finally:
         UPDATE_STATE["running"] = False
+        try:
+            os.unlink(update_lock_path(inst))
+        except OSError:
+            pass
 
 
 # ------------------------------------------------------------------ Updates

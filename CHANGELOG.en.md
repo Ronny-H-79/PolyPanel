@@ -1,3 +1,14 @@
+## [0.107] - 2026-12-10
+
+### Added
+- The update history is now **live**: every 3 s (only while the tab is visible), status line
+  "Update laeuft" while it runs, SteamCMD output streamed along, "Update beendet" stays 30 s.
+
+### Fixed
+- "UPDATING" stuck although nothing ran. The source is now the file `<instance>/.update.lock`
+  (created by `runner.update()`, removed in its finally) instead of a process flag - correct for
+  scheduled and command-line updates too.
+
 ## [0.106] - 2026-12-10
 
 ### Fixed

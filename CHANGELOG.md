@@ -1,3 +1,15 @@
+## [0.107] - 2026-12-10
+
+### Neu
+- Der Update-Verlauf laeuft jetzt **live mit**: alle 3 s (nur bei sichtbarem Tab), Statuszeile
+  "Update laeuft" waehrend des Laufs, SteamCMD-Ausgabe wird mitgestreamt, "Update beendet"
+  bleibt 30 s stehen.
+
+### Behoben
+- "UPDATE LAEUFT" blieb haengen, obwohl nichts lief. Quelle ist jetzt die Datei
+  `<Instanz>/.update.lock` (von `runner.update()` angelegt, im finally entfernt) statt eines
+  Prozess-Flags - korrekt auch bei Updates aus Zeitplan oder Kommandozeile.
+
 ## [0.106] - 2026-12-10
 
 ### Behoben

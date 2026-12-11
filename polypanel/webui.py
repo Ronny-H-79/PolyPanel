@@ -1351,26 +1351,47 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
   <section class="tab tab-overview on wide" id="updsec"><h2 data-t="updh.title">Update-Verlauf</h2>
     <div class="meta" data-t="updh.hint">Wann zuletzt aktualisiert wurde, welcher Build vorher und
       nachher installiert war und das Ergebnis. Die vollstaendige SteamCMD-Ausgabe steht darunter.</div>
+    <div class="meta" id="updstate"></div>
     <pre id="updhist" style="margin:8px 0 0;max-height:180px;overflow:auto">…</pre>
-    <details style="margin-top:8px"><summary class="meta" data-t="updh.last">Letzte Update-Ausgabe</summary>
+    <details style="margin-top:8px" id="upddet"><summary class="meta" data-t="updh.last">Letzte Update-Ausgabe</summary>
       <pre id="updlog" style="margin:4px 0 0;max-height:240px;overflow:auto">…</pre>
     </details>
     <script>
     (function(){
-      // Eigenstaendig, damit es unabhaengig vom restlichen Skriptblock fuellt.
       var q=new URLSearchParams(location.search);
-      var tok=q.get('token')||'';
+      var tok=encodeURIComponent(q.get('token')||'');
       var teile=location.pathname.split('/');
-      var name=teile.length>2?decodeURIComponent(teile[2]):'';
+      var name=encodeURIComponent(teile.length>2?decodeURIComponent(teile[2]):'');
+      var NL=String.fromCharCode(10);
       var h=document.getElementById('updhist'), l=document.getElementById('updlog');
-      fetch('/api/update/history?token='+encodeURIComponent(tok)+'&name='+encodeURIComponent(name))
-        .then(function(r){ return r.json(); })
-        .then(function(d){
-          var e=(d&&d.eintraege)||[], g=(d&&d.log)||[];
-          if(h) h.textContent = e.length? e.join(String.fromCharCode(10)) : 'Noch kein Update protokolliert.';
-          if(l) l.textContent = g.length? g.join(String.fromCharCode(10)) : '—';
-        })
-        .catch(function(){ if(h) h.textContent='—'; });
+      var st=document.getElementById('updstate'), det=document.getElementById('upddet');
+      var basis='/api/update/history?token='+tok+'&name='+name;
+      var lauf='/api/update/progress?token='+tok+'&name='+name;
+      var warLaufend=false, endeZeit=0;
+      function setz(t){ if(st) st.textContent=t; }
+      function tick(){
+        if(document.visibilityState && document.visibilityState!=='visible') return;
+        fetch(lauf).then(function(r){ return r.json(); }).then(function(p){
+          var aktiv=!!(p&&p.active);
+          if(aktiv){
+            warLaufend=true; endeZeit=0;
+            setz('● Update laeuft - Ausgabe folgt live');
+            if(det) det.open=true;
+            if(l&&p.log&&p.log.length) l.textContent=p.log.join(NL);
+          } else {
+            if(warLaufend){ warLaufend=false; endeZeit=Date.now(); }
+            if(endeZeit && Date.now()-endeZeit < 30000) setz('● Update beendet');
+            else if(!endeZeit) setz('');
+          }
+          fetch(basis).then(function(r){ return r.json(); }).then(function(d){
+            var e=(d&&d.eintraege)||[], g=(d&&d.log)||[];
+            if(h) h.textContent = e.length? e.join(NL) : 'Noch kein Update protokolliert.';
+            if(l&&!aktiv&&g.length) l.textContent=g.join(NL);
+          }).catch(function(){});
+        }).catch(function(){ if(h&&h.textContent==='…') h.textContent='—'; });
+      }
+      tick();
+      setInterval(tick, 3000);
     })();
     </script>
   </section>
@@ -3772,8 +3793,7 @@ class Handler(BaseHTTPRequestHandler):
                     # ein laufendes Update oder eine Installation war unsichtbar.
                     if obj.name in INSTALLS:
                         row["action"] = "install"
-                    elif (runner.UPDATE_STATE.get("name") == obj.name
-                          and runner.UPDATE_STATE.get("running")):
+                    elif os.path.exists(runner.update_lock_path(obj)):
                         row["action"] = "update"
                     else:
                         row["action"] = ACTIONS.get(row["name"], "")
@@ -3832,7 +3852,9 @@ class Handler(BaseHTTPRequestHandler):
             log = runner.update_log_path(inst_p) if inst_p else ""
             lines = runner.tail(log, 40) if log and os.path.exists(log) else []
             state["log"] = lines
-            state["active"] = bool(state.get("running"))
+            lock = runner.update_lock_path(inst_p) if inst_p else ""
+            state["active"] = bool(lock and os.path.exists(lock))
+            state["running"] = state["active"]
             self._json(state)
             return
 
