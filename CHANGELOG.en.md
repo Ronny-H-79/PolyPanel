@@ -1,3 +1,10 @@
+## [0.97] - 2026-12-10
+
+### Changed
+- In narrow cards (six instances side by side) the action bar now shows icons only - labels were
+  cut off to "ENTFE…" and "RESTA…" before. From 430 px card width the labels come back. Tooltips
+  stay in both cases.
+
 ## [0.96] - 2026-12-10
 
 ### Fixed

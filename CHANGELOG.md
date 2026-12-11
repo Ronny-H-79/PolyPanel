@@ -1,3 +1,10 @@
+## [0.97] - 2026-12-10
+
+### Geaendert
+- Aktionsleiste in schmalen Karten (sechs Instanzen nebeneinander) zeigt nur noch die Symbole -
+  vorher wurden die Beschriftungen zu "ENTFE…" und "RESTA…" abgeschnitten. Ab 430 px Kartenbreite
+  stehen die Texte wieder dabei. Tooltips bleiben in beiden Faellen.
+
 ## [0.96] - 2026-12-10
 
 ### Behoben

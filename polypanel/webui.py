@@ -263,6 +263,13 @@ button.danger:hover{border-color:var(--err);color:var(--err)}
 .ag-red{background:#c9372c}
 .ag-blue{background:#2065d1}
 .ag-green{background:#1f9d55}
+/* Schmale Karten (sechs Stueck nebeneinander): nur Symbole, keine abgeschnittenen
+   Beschriftungen. Die Tooltips (title/aria-label) bleiben. */
+@container (max-width:430px){
+  .actbar button .lb{display:none}
+  .actbar button{padding:8px 4px}
+  .actbar svg{width:15px;height:15px}
+}
 .actbar .dot{position:relative}
 .actbar .dot::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;
   border-radius:50%;background:#ffd166;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
