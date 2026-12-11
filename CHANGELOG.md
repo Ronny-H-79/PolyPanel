@@ -1,3 +1,10 @@
+## [0.102] - 2026-12-10
+
+### Behoben
+- "Alle stoppen" war als Zweig in `_post_server` gelandet, gehoert aber als eigene Methode
+  `_post_stop_all` in die Route-Tabelle - der Test `test_jede_route_hat_eine_methode` hat es
+  gefunden. Jetzt eigene Methode, Tests wieder gruen (30/30).
+
 ## [0.101] - 2026-12-10
 
 ### Neu

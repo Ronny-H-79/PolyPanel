@@ -1,3 +1,10 @@
+## [0.102] - 2026-12-10
+
+### Fixed
+- "Stop all" ended up as a branch inside `_post_server` but belongs as its own method
+  `_post_stop_all` referenced by the route table - found by `test_jede_route_hat_eine_methode`.
+  Now a separate method, tests green again (30/30).
+
 ## [0.101] - 2026-12-10
 
 ### Added

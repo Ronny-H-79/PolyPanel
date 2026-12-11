@@ -4677,6 +4677,27 @@ class Handler(BaseHTTPRequestHandler):
             return
 
 
+    def _post_stop_all(self, path: str, q: dict) -> None:
+        """Alle laufenden Instanzen nacheinander stoppen (inkl. Speichern)."""
+        laufend = [i for i in (registry.load(n) for n in registry.names())
+                   if i and runner.is_running(i)]
+
+        def _alle() -> None:
+            # nacheinander: jedes Spiel speichert beim Stoppen, parallel wuerde das nur bremsen
+            for obj in laufend:
+                try:
+                    ACTIONS[obj.name] = "stop"
+                    _log_step(obj, "stop angefordert (alle stoppen)")
+                    _log_step(obj, "stop: %s" % runner.stop(obj))
+                except Exception as exc:          # noqa: BLE001 - naechste Instanz weiter
+                    _log_step(obj, "stop fehlgeschlagen: %s" % exc)
+                finally:
+                    ACTIONS.pop(obj.name, None)
+
+        if laufend:
+            threading.Thread(target=_alle, daemon=True).start()
+        self._json({"ok": True, "laufend": len(laufend)})
+
     def _post_server(self, path: str, q: dict) -> None:
         """Start, Stopp, Neustart, Update, RCON, freie Befehle."""
         if path in ("/api/start", "/api/restart", "/api/update"):
@@ -4704,26 +4725,6 @@ class Handler(BaseHTTPRequestHandler):
                     ACTIONS.pop(inst.name, None)
             threading.Thread(target=_act, daemon=True).start()
             self._json({"ok": True, "info": "%s ausgeloest" % path.split("/")[-1]})
-            return
-        if path == "/api/stop-all":
-            laufend = [i for i in (registry.load(n) for n in registry.names())
-                       if i and runner.is_running(i)]
-
-            def _alle() -> None:
-                # nacheinander: jedes Spiel speichert beim Stoppen
-                for obj in laufend:
-                    try:
-                        ACTIONS[obj.name] = "stop"
-                        _log_step(obj, "stop angefordert (alle stoppen)")
-                        _log_step(obj, "stop: %s" % runner.stop(obj))
-                    except Exception as exc:      # noqa: BLE001 - naechste Instanz weiter
-                        _log_step(obj, "stop fehlgeschlagen: %s" % exc)
-                    finally:
-                        ACTIONS.pop(obj.name, None)
-
-            if laufend:
-                threading.Thread(target=_alle, daemon=True).start()
-            self._json({"ok": True, "laufend": len(laufend)})
             return
         if path == "/api/stop":
             inst = self._inst(q)
