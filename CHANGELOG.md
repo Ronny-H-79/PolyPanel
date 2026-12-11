@@ -1,3 +1,11 @@
+## [0.106] - 2026-12-10
+
+### Behoben
+- Der Update-Verlauf blieb weiter leer, weil in den beiden JS-Zeilen ein echter Zeilenumbruch
+  statt der Escape-Folge stand (`join('` + Umbruch + `')`) - das war ein Syntaxfehler, der den
+  ganzen Skriptblock lahmlegte. Jetzt `join(String.fromCharCode(10))`, ohne Escape-Zeichen.
+  Im Browser geprueft: Verlauf und SteamCMD-Ausgabe werden gefuellt.
+
 ## [0.105] - 2026-12-10
 
 ### Behoben

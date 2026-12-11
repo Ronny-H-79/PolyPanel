@@ -1,3 +1,11 @@
+## [0.106] - 2026-12-10
+
+### Fixed
+- The update history stayed empty because the two JS lines contained a real line break instead of
+  the escape sequence (`join('` + break + `')`) - a syntax error that killed the whole script
+  block. Now `join(String.fromCharCode(10))`, no escapes. Verified in the browser: history and
+  SteamCMD output are filled.
+
 ## [0.105] - 2026-12-10
 
 ### Fixed

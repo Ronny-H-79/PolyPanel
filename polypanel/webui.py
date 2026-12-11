@@ -1367,8 +1367,8 @@ body[data-game="ark"] #mods-installed,body[data-game="arkse"] #mods-installed{di
         .then(function(r){ return r.json(); })
         .then(function(d){
           var e=(d&&d.eintraege)||[], g=(d&&d.log)||[];
-          if(h) h.textContent = e.length? e.join('\n') : 'Noch kein Update protokolliert.';
-          if(l) l.textContent = g.length? g.join('\n') : '—';
+          if(h) h.textContent = e.length? e.join(String.fromCharCode(10)) : 'Noch kein Update protokolliert.';
+          if(l) l.textContent = g.length? g.join(String.fromCharCode(10)) : '—';
         })
         .catch(function(){ if(h) h.textContent='—'; });
     })();
@@ -2234,8 +2234,8 @@ async function loadUpdateHistory(){
   if(!h && !l) return;
   try{
     const d=JSON.parse(await api('/api/update/history'));
-    if(h) h.textContent = (d.eintraege&&d.eintraege.length) ? d.eintraege.join('\n') : L['updh.none'];
-    if(l) l.textContent = (d.log&&d.log.length) ? d.log.join('\n') : '—';
+    if(h) h.textContent = (d.eintraege&&d.eintraege.length) ? d.eintraege.join(String.fromCharCode(10)) : L['updh.none'];
+    if(l) l.textContent = (d.log&&d.log.length) ? d.log.join(String.fromCharCode(10)) : '—';
   }catch(e){ if(h) h.textContent='—'; }
 }
 function showTab(name, btn){
