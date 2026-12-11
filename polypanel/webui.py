@@ -245,12 +245,17 @@ button.primary{border-color:var(--acc);color:var(--acc)}
 button.danger:hover{border-color:var(--err);color:var(--err)}
 /* Aktionsleiste der Instanzkarten: eine Pille, drei farbige Gruppen
    (rot = anhalten/loeschen, blau = verwalten, gruen = starten). */
-.actbar{display:inline-flex;align-items:stretch;border-radius:999px;overflow:hidden;flex-wrap:wrap;
-  box-shadow:0 1px 0 rgba(0,0,0,.5);margin-left:auto;max-width:100%}
-.actbar .ag{display:inline-flex;align-items:center;padding:0 2px}
-.actbar button{background:transparent;border:0;border-radius:0;padding:5px 8px 4px;color:#fff;
+/* Aktionsleiste: drei gleich breite Gruppen in EINER Zeile. Vorher durften die
+   Gruppen umbrechen - dadurch rutschte die gruene Gruppe unter die Leiste und die
+   Karte wirkte unten schief. */
+.actbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%;
+  align-items:stretch;border-radius:10px;overflow:hidden;
+  box-shadow:0 1px 0 rgba(0,0,0,.5);margin-left:0;max-width:100%}
+.actbar .ag{display:flex;align-items:stretch;justify-content:center;padding:0;min-width:0}
+.actbar button{flex:1 1 0;min-width:0;background:transparent;border:0;border-radius:0;padding:5px 6px 4px;color:#fff;
   display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1}
-.actbar button .lb{font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;font-weight:600;opacity:.95}
+.actbar button .lb{font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  font-weight:600;opacity:.95;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .actbar button:hover{background:rgba(255,255,255,.18);color:#fff;border:0}
 .actbar button:disabled{opacity:.38;color:#fff}
 .actbar button:disabled:hover{background:transparent}

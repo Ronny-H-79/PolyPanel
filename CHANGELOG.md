@@ -1,3 +1,11 @@
+## [0.96] - 2026-12-10
+
+### Behoben
+- Aktionsleiste der Instanzkarten unten: Die drei Farbgruppen (rot/blau/gruen) durften umbrechen,
+  dadurch rutschte die gruene Gruppe (START/RESTART) unter die Leiste und die Karte wirkte unten
+  schief. Jetzt ein Raster mit drei gleich breiten Gruppen in einer Zeile, Beschriftungen werden
+  bei Platzmangel gekuerzt statt die Zeile zu sprengen.
+
 ## [0.95] - 2026-12-10
 
 ### Neu

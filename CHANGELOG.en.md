@@ -1,3 +1,11 @@
+## [0.96] - 2026-12-10
+
+### Fixed
+- Action bar at the bottom of the instance cards: the three colour groups (red/blue/green) were
+  allowed to wrap, so the green group (START/RESTART) slipped below the bar and the card looked
+  crooked. Now a grid with three equally wide groups in one row; labels are truncated instead of
+  breaking the row.
+
 ## [0.95] - 2026-12-10
 
 ### Added
