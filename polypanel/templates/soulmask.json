@@ -1,0 +1,34 @@
+{
+  "label": "Soulmask",
+  "key": "soulmask",
+  "app_id": "3017310",
+  "verified": false,
+  "wine": true,
+  "exe": "server/WS/Binaries/Win64/WSServer-Win64-Shipping.exe",
+  "args": [
+    "WS",
+    "-server",
+    "-SteamServerName=\"{session_name}",
+    "-Port={port}",
+    "-QueryPort={query_port}",
+    "-RconPort={rcon_port}",
+    "-RconAddr=0.0.0.0",
+    "-UTF8Output",
+    "-MultiHome=0.0.0.0",
+    "-forcepassthrough",
+    "-mod=\\\"\\"
+  ],
+  "ports": {
+    "game": 8777,
+    "query": 27015,
+    "control": 19000
+  },
+  "control": "none",
+  "ready": {
+    "kind": "port",
+    "proto": "udp"
+  },
+  "max_players": 16,
+  "login": false,
+  "notes": "Anonymer Download liefert Inhalt (geprueft). Vorlage aus dem AMP-Katalog: App-ID, Startprogramm, Ports. Auf diesem Server noch nicht gestartet."
+}

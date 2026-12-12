@@ -1,0 +1,29 @@
+{
+  "label": "Sons of the Forest",
+  "key": "sotf",
+  "app_id": "2465200",
+  "verified": false,
+  "wine": true,
+  "exe": "SonsOfTheForestDS.exe",
+  "args": [
+    "-dedicatedserver.IpAddress",
+    "0.0.0.0",
+    "-dedicatedserver.GamePort",
+    "{port}",
+    "-userdatapath",
+    "saves"
+  ],
+  "ports": {
+    "game": 8766,
+    "query": 27016,
+    "control": 0
+  },
+  "control": "none",
+  "ready": {
+    "kind": "port",
+    "proto": "udp"
+  },
+  "max_players": 16,
+  "login": false,
+  "notes": "Anonymer Download liefert Inhalt (geprueft). Vorlage aus dem AMP-Katalog: App-ID, Startprogramm, Ports. Auf diesem Server noch nicht gestartet."
+}

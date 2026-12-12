@@ -1,0 +1,29 @@
+{
+  "label": "The Forest",
+  "key": "theforest",
+  "app_id": "556450",
+  "verified": false,
+  "wine": true,
+  "exe": "TheForestDedicatedServer.exe",
+  "args": [
+    "-showlogs",
+    "-batchmode",
+    "-configfilepath",
+    "the-forestserver.cfg",
+    "-savefolderpath",
+    "saves"
+  ],
+  "ports": {
+    "game": 27015,
+    "query": 27016,
+    "control": 0
+  },
+  "control": "none",
+  "ready": {
+    "kind": "port",
+    "proto": "udp"
+  },
+  "max_players": 16,
+  "login": true,
+  "notes": "Inhalt der App ist anonym gesperrt (SteamCMD laedt nur Steamworks-Redistributables). Erst nach der Steam-Anmeldung installierbar. Vorlage aus dem AMP-Katalog (App-ID, Startprogramm, Ports), auf diesem Server nicht gestartet."
+}

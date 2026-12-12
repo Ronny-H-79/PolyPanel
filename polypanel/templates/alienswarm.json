@@ -1,0 +1,21 @@
+{
+  "label": "Alien Swarm",
+  "key": "alienswarm",
+  "app_id": "635",
+  "verified": false,
+  "login": true,
+  "wine": true,
+  "exe": "srcds.exe",
+  "args": [
+    "-game", "swarm", "-console", "-usercon", "-nobreakpad",
+    "-port", "{port}", "-ip", "0.0.0.0", "-maxplayers", "{max_players}",
+    "+sv_logfile", "1", "+log", "on",
+    "+exec", "server.cfg",
+    "+map", "lobby"
+  ],
+  "ports": {"game": 27015, "query": 27016, "control": 0},
+  "control": "none",
+  "ready": {"kind": "port", "proto": "udp"},
+  "max_players": 4,
+  "notes": "Anonymer Download ist gesperrt (SteamCMD 'No subscription', nur 8 KB, 12.12.2026 belegt) — das Spiel selbst (App 630) ist gratis: einmal in der Bibliothek des Kontes hinzugefuegt genuegt. Anmeldung im Panel: Instanz -> Verwaltung -> Steam-Anmeldung. Windows-Server (srcds.exe; Valve-Doku: keine Linux-Version) startet ueber Wine; App 635 liegt in WINDOWS_ONLY_APPS (SteamCMD laedt den Windows-Zweig). Karte 'lobby' ist die Kampagnen-Lobby (Valve-Doku: fuer den Kampagnenstart noetig). Servername, RCON etc. in swarm/cfg/server.cfg. Noch nicht auf dieser Kiste gestartet — Wine-Start und Bereitschaft ungetestet."
+}

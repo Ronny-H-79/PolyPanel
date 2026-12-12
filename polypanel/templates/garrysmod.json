@@ -1,0 +1,38 @@
+{
+  "label": "Garry's Mod",
+  "key": "garrysmod",
+  "app_id": "4020",
+  "verified": false,
+  "wine": true,
+  "exe": "srcds_win64.exe",
+  "args": [
+    "-game",
+    "garrysmod",
+    "-console",
+    "-usercon",
+    "-nobreakpad",
+    "-port",
+    "{port}",
+    "-ip",
+    "0.0.0.0",
+    "+tv_port",
+    "+clientport",
+    "+sv_logfile",
+    "1",
+    "+log",
+    "on"
+  ],
+  "ports": {
+    "game": 27015,
+    "query": 27016,
+    "control": 0
+  },
+  "control": "none",
+  "ready": {
+    "kind": "port",
+    "proto": "udp"
+  },
+  "max_players": 16,
+  "login": false,
+  "notes": "Anonymer Download liefert Inhalt (geprueft). Vorlage aus dem AMP-Katalog: App-ID, Startprogramm, Ports. Auf diesem Server noch nicht gestartet."
+}

@@ -1,0 +1,30 @@
+{
+  "label": "Nightingale",
+  "key": "nightingale",
+  "app_id": "3796810",
+  "verified": false,
+  "wine": true,
+  "exe": "NWX/Binaries/Win64/NWXServer-Win64-Shipping.exe",
+  "args": [
+    "NWX",
+    "-port={port}",
+    "-multihome=0.0.0.0",
+    "-ini:Engine:[HTTPServer.Listeners]:+ListenerOverrides=(Port=,BindAddress=0.0.0.0)",
+    "-ini:Game:[/Script/Engine.GameSession]:MaxPlayers={max_players}",
+    "-stdout",
+    "-FullStdOutLogOutput"
+  ],
+  "ports": {
+    "game": 7777,
+    "query": 7778,
+    "control": 0
+  },
+  "control": "none",
+  "ready": {
+    "kind": "port",
+    "proto": "udp"
+  },
+  "max_players": 16,
+  "login": false,
+  "notes": "Anonymer Download liefert Inhalt (geprueft). Vorlage aus dem AMP-Katalog: App-ID, Startprogramm, Ports. Auf diesem Server noch nicht gestartet."
+}

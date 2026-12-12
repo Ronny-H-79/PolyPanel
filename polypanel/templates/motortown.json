@@ -1,0 +1,25 @@
+{
+  "label": "Motor Town: Behind The Wheel",
+  "app_id": "2223650",
+  "verified": false,
+  "login": true,
+  "wine": true,
+  "exe": "MotorTown/Binaries/Win64/MotorTownServer-Win64-Shipping.exe",
+  "args": [
+    "Jeju_World?listen?",
+    "-server",
+    "-log",
+    "-useperfthreads",
+    "-Port={port}",
+    "-QueryPort={query_port}"
+  ],
+  "ports": {"game": 7777, "query": 27015, "control": 0},
+  "control": "none",
+  "ready": {
+    "kind": "log",
+    "file": "MotorTown/Saved/Logs/MotorTown.log",
+    "text": "LogNet: Browse:"
+  },
+  "max_players": 20,
+  "notes": "Windows-only (laeuft ueber Wine). Server-Tool ist an ein Steam-Konto gebunden, das das Spiel besitzt — anonyme Installation schlaegt mit 'No subscription' fehl. Nur eine Karte (Jeju Island). Bereitschaft wird ueber den Server-Log getestet; Marker und Wine-Start auf dieser Kiste noch ungetestet."
+}
