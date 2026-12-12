@@ -124,11 +124,25 @@ def cmd_asaapi(args: argparse.Namespace) -> None:
 
 
 def cmd_supervise(args: argparse.Namespace) -> None:
+    import fcntl
     import threading
     import time as _time
 
     from . import registry
     from .supervisor import Supervisor
+
+    # Nur EIN Supervisor pro Benutzerkonfiguration. Ein zweiter wuerde dieselben Instanzen
+    # betreuen, Zeitplan-Aufgaben doppelt ausfuehren und beim Neustart dazwischenfunken.
+    os.makedirs(CONF_DIR, exist_ok=True)
+    lock_path = os.path.join(CONF_DIR, "supervisor.lock")
+    lock_fh = open(lock_path, "w")
+    try:
+        fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("Supervisor laeuft bereits (%s) - dieser Prozess beendet sich." % lock_path, flush=True)
+        sys.exit(0)
+    lock_fh.write("%d\n" % os.getpid())
+    lock_fh.flush()
 
     if getattr(args, "all", False):
         names = registry.names()

@@ -1,3 +1,10 @@
+## [0.114] - 2026-12-12
+
+### Neu
+- **Nur ein Supervisor**: `supervise` nimmt beim Start eine Sperre (`~/.config/polypanel/supervisor.lock`).
+  Ein zweiter Prozess beendet sich mit "Supervisor laeuft bereits", statt dieselben Instanzen doppelt zu
+  betreuen und Zeitplan-Aufgaben doppelt auszufuehren.
+
 ## [0.113] - 2026-12-12
 
 ### Geaendert

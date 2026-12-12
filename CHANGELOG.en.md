@@ -1,3 +1,10 @@
+## [0.114] - 2026-12-12
+
+### Added
+- **Single supervisor**: `supervise` takes a lock (`~/.config/polypanel/supervisor.lock`). A second process
+  exits with "Supervisor laeuft bereits" instead of supervising the same instances twice and running
+  schedule tasks twice.
+
 ## [0.113] - 2026-12-12
 
 ### Changed
