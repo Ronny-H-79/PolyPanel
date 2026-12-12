@@ -1,3 +1,10 @@
+## [0.113] - 2026-12-12
+
+### Changed
+- **The schedule honours "wanted off"**: `start` tasks no longer bring up an instance that was stopped
+  from the panel (marker `<instance>.stopped`) - log line "uebersprungen: manuell gestoppt".
+  Scheduled `restart` tasks are not even armed for such instances.
+
 ## [0.112] - 2026-12-11
 
 ### Changed

@@ -1,3 +1,10 @@
+## [0.113] - 2026-12-12
+
+### Geaendert
+- **Zeitplan respektiert "gewollt aus"**: `start`-Aufgaben starten keine Instanz mehr, die ueber das
+  Panel gestoppt wurde (Marker `<Instanz>.stopped`) - Log "uebersprungen: manuell gestoppt".
+  Geplante `restart`-Aufgaben werden fuer solche Instanzen gar nicht erst angesetzt.
+
 ## [0.112] - 2026-12-11
 
 ### Geaendert

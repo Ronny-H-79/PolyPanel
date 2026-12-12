@@ -170,6 +170,9 @@ class Supervisor:
         if action == "start":
             if runner.is_running(self.inst):
                 return "laeuft bereits"
+            if runner.was_stopped(self.inst):
+                # gewollt aus (Panel-Stop) - der Zeitplan startet solche Instanzen nie
+                return "uebersprungen: manuell gestoppt"
             if self.state.get("update_stayed_off") == datetime.now().strftime("%Y-%m-%d"):
                 return "uebersprungen: war beim Update aus"
             pid = runner.start(self.inst)
@@ -300,6 +303,11 @@ class Supervisor:
             action = (task.get("action") or "").strip()
             label = task.get("label") or action
             if action == "restart":
+                if runner.was_stopped(self.inst) and not runner.is_running(self.inst):
+                    notify_event(self.inst, "Zeitplan: Neustart uebersprungen",
+                                 "Instanz ist manuell gestoppt - sie bleibt aus.", "info",
+                                 {"Instanz": self.inst.name})
+                    continue
                 wait = max(0, int(self.inst.warn_minutes)) * 60
                 self.state["restart_at"] = time.time() + wait
                 self.state["warned5"] = self.state["warned1"] = False
